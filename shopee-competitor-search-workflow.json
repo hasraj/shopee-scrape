@@ -1,0 +1,185 @@
+{
+  "name": "Shopee competitor search",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        320
+      ],
+      "id": "5c1d9f5e-a575-4830-8a63-1d7cb1d8c101",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f716a663-bfa1-4833-a327-3b91b3194f01",
+              "name": "keyword",
+              "type": "string",
+              "value": "regenesis premium"
+            },
+            {
+              "id": "56387d69-bb14-4c8c-95ca-011515dc8d50",
+              "name": "market_host",
+              "type": "string",
+              "value": "={{$env.SHOPEE_SEARCH_HOST || 'shopee.com.br'}}"
+            },
+            {
+              "id": "5f0a3586-4045-4ef1-b4f8-940ef786fb76",
+              "name": "sort_by",
+              "type": "string",
+              "value": "relevancy"
+            },
+            {
+              "id": "e8f28b3e-0eb9-485c-b671-7bf47d44f48f",
+              "name": "page_size",
+              "type": "number",
+              "value": 60
+            },
+            {
+              "id": "8cbdf5dc-0f5e-4edf-9eeb-60572b52a08b",
+              "name": "max_pages",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "cb9ab94e-59ce-496e-bb03-b89cbd74bf09",
+              "name": "scenario",
+              "type": "string",
+              "value": "PAGE_GLOBAL_SEARCH"
+            },
+            {
+              "id": "2d39a01f-4cb2-4f71-9b22-2515e76badce",
+              "name": "page_type",
+              "type": "string",
+              "value": "search"
+            },
+            {
+              "id": "8225ed53-f4b0-480f-b9d3-c11317ef2b24",
+              "name": "order",
+              "type": "string",
+              "value": "desc"
+            },
+            {
+              "id": "7b76a03d-0938-48ce-a45f-12829466f83e",
+              "name": "exclude_shop_id",
+              "type": "string",
+              "value": "={{$env.SHOPEE_SHOP_ID || ''}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -528,
+        320
+      ],
+      "id": "812df428-1e7d-4e7a-9687-e54165da0fa0",
+      "name": "Competitor Search Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst keyword = String(input.keyword || '').trim();\n\nif (!keyword) {\n  throw new Error('keyword is required');\n}\n\nconst marketHost = String(input.market_host || 'shopee.com.br').trim();\nconst sortBy = String(input.sort_by || 'relevancy').trim();\nconst scenario = String(input.scenario || 'PAGE_GLOBAL_SEARCH').trim();\nconst pageType = String(input.page_type || 'search').trim();\nconst order = String(input.order || 'desc').trim();\nconst pageSize = Math.max(1, Math.min(Number(input.page_size) || 60, 60));\nconst maxPages = Math.max(1, Number(input.max_pages) || 10);\nconst excludeShopId = String(input.exclude_shop_id || '').trim();\n\nconst result = [];\n\nfor (let pageIndex = 0; pageIndex < maxPages; pageIndex++) {\n  const newest = pageIndex * pageSize;\n  const queryEntries = [\n    ['by', sortBy],\n    ['keyword', keyword],\n    ['limit', String(pageSize)],\n    ['newest', String(newest)],\n    ['order', order],\n    ['page_type', pageType],\n    ['scenario', scenario],\n    ['version', '2'],\n  ];\n\n  const queryString = queryEntries\n    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)\n    .join('&');\n\n  result.push({\n    json: {\n      keyword,\n      market_host: marketHost,\n      sort_by: sortBy,\n      page_size: pageSize,\n      max_pages: maxPages,\n      page_number: pageIndex + 1,\n      newest,\n      exclude_shop_id: excludeShopId,\n      url: `https://${marketHost}/api/v4/search/search_items?${queryString}`,\n    },\n    pairedItem: {\n      item: 0,\n    },\n  });\n}\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        320
+      ],
+      "id": "8c6b3749-c7f3-42f0-bfca-5d33c5d6c372",
+      "name": "Generate Search URLs"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.url}}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify({\n  Accept: 'application/json, text/plain, */*',\n  'Accept-Language': 'en-US,en;q=0.9',\n  Referer: `https://${$json.market_host}/search?keyword=${encodeURIComponent($json.keyword)}`,\n  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',\n  'X-Api-Source': 'pc',\n  'Sec-CH-UA': '\"Chromium\";v=\"124\", \"Google Chrome\";v=\"124\", \"Not-A.Brand\";v=\"99\"',\n  'Sec-CH-UA-Mobile': '?0',\n  'Sec-CH-UA-Platform': '\"Windows\"',\n  'Sec-Fetch-Dest': 'empty',\n  'Sec-Fetch-Mode': 'cors',\n  'Sec-Fetch-Site': 'same-origin'\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        320
+      ],
+      "id": "48fd2120-0bdb-45d6-9c1f-a4ec0b7e3d91",
+      "name": "Search Shopee Competitors",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "const responses = $input.all();\nconst fetchedAt = new Date().toISOString();\nconst seen = new Set();\nconst output = [];\n\nfunction normalizeShopeePrice(value) {\n  if (value === null || value === undefined || value === '') {\n    return null;\n  }\n\n  const num = Number(value);\n  if (!Number.isFinite(num)) {\n    return null;\n  }\n\n  if (Math.abs(num) >= 100000) {\n    return Number((num / 100000).toFixed(2));\n  }\n\n  return num;\n}\n\nfunction slugify(value) {\n  return String(value || '')\n    .normalize('NFKD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[^a-zA-Z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '')\n    .replace(/-+/g, '-')\n    .toLowerCase();\n}\n\nfunction getReviewCount(raw) {\n  const ratingCount = raw.item_rating?.rating_count;\n\n  if (Array.isArray(ratingCount)) {\n    return ratingCount.reduce((sum, value) => sum + Number(value || 0), 0);\n  }\n\n  if (ratingCount !== undefined && ratingCount !== null) {\n    return Number(ratingCount);\n  }\n\n  if (raw.cmt_count !== undefined && raw.cmt_count !== null) {\n    return Number(raw.cmt_count);\n  }\n\n  return null;\n}\n\nfor (let i = 0; i < responses.length; i++) {\n  const request = $('Generate Search URLs').itemMatching(i).json;\n  const response = responses[i].json || {};\n  const rows = Array.isArray(response.items)\n    ? response.items\n    : Array.isArray(response.data?.items)\n      ? response.data.items\n      : Array.isArray(response.response?.items)\n        ? response.response.items\n        : [];\n\n  for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {\n    const row = rows[rowIndex] || {};\n    const raw = row.item_basic || row.item || row;\n\n    if (!raw) {\n      continue;\n    }\n\n    const itemId = raw.itemid ?? raw.item_id;\n    const shopId = raw.shopid ?? raw.shop_id;\n\n    if (itemId === undefined || itemId === null || shopId === undefined || shopId === null) {\n      continue;\n    }\n\n    const key = `${shopId}:${itemId}`;\n    if (seen.has(key)) {\n      continue;\n    }\n\n    const excludeShopId = request.exclude_shop_id ? Number(request.exclude_shop_id) : null;\n    if (excludeShopId && Number(shopId) === excludeShopId) {\n      continue;\n    }\n\n    seen.add(key);\n\n    const itemName = raw.name ?? raw.item_name ?? '';\n    const itemSlug = slugify(itemName) || 'item';\n    const itemUrl = `https://${request.market_host}/${itemSlug}-i.${shopId}.${itemId}`;\n    const priceMinRaw = raw.price_min ?? raw.price ?? null;\n    const priceMaxRaw = raw.price_max ?? raw.price ?? null;\n    const priceBeforeDiscountRaw = raw.price_before_discount ?? raw.price_before_discount_min ?? null;\n    const createdAt = raw.ctime ? new Date(Number(raw.ctime) * 1000).toISOString() : null;\n\n    output.push({\n      json: {\n        keyword: request.keyword,\n        market_host: request.market_host,\n        page_number: request.page_number,\n        page_offset: request.newest,\n        search_rank: request.newest + rowIndex + 1,\n        item_id: Number(itemId),\n        shop_id: Number(shopId),\n        competitor_key: key,\n        item_name: itemName,\n        item_url: itemUrl,\n        currency_guess: request.market_host.endsWith('.br') ? 'BRL' : null,\n        price_min_raw: priceMinRaw,\n        price_min: normalizeShopeePrice(priceMinRaw),\n        price_max_raw: priceMaxRaw,\n        price_max: normalizeShopeePrice(priceMaxRaw),\n        price_before_discount_raw: priceBeforeDiscountRaw,\n        price_before_discount: normalizeShopeePrice(priceBeforeDiscountRaw),\n        historical_sold: raw.historical_sold ?? raw.sold ?? raw.sold_count ?? null,\n        stock: raw.stock ?? null,\n        rating_star: raw.item_rating?.rating_star ?? raw.rating_star ?? null,\n        review_count: getReviewCount(raw),\n        liked_count: raw.liked_count ?? null,\n        shop_location: raw.shop_location ?? null,\n        brand: raw.brand ?? null,\n        is_official_shop: Boolean(raw.is_official_shop),\n        is_preferred_plus_seller: Boolean(raw.is_preferred_plus_seller),\n        is_shopee_verified: Boolean(raw.shopee_verified),\n        is_ad: Boolean(row.adsid || raw.ads_keyword || raw.is_ad),\n        image_id: raw.image ?? null,\n        fetched_at: fetchedAt,\n        created_at: createdAt,\n      },\n      pairedItem: {\n        item: i,\n      },\n    });\n  }\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        320
+      ],
+      "id": "1d55804a-1f45-454f-9ce2-27a4cc7e35b8",
+      "name": "Parse Competitors"
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Competitor Search Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Competitor Search Input": {
+      "main": [
+        [
+          {
+            "node": "Generate Search URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Search URLs": {
+      "main": [
+        [
+          {
+            "node": "Search Shopee Competitors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Shopee Competitors": {
+      "main": [
+        [
+          {
+            "node": "Parse Competitors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

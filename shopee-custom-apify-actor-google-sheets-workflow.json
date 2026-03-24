@@ -1,0 +1,397 @@
+{
+    "name":  "Shopee competitor search (Custom Apify actor + Google Sheets)",
+    "nodes":  [
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -1040,
+                                       320
+                                   ],
+                      "id":  "af05e1a0-4ff5-43ce-88b6-2da89fbc098f",
+                      "name":  "When clicking \u0027Execute workflow\u0027"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "1",
+                                                                                     "name":  "source_google_sheet_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "PASTE_SOURCE_GOOGLE_SHEET_ID_HERE"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "2",
+                                                                                     "name":  "source_sheet_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "products"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "3",
+                                                                                     "name":  "output_google_sheet_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "PASTE_OUTPUT_GOOGLE_SHEET_ID_HERE"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "4",
+                                                                                     "name":  "output_sheet_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "competitor_fetch"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "5",
+                                                                                     "name":  "source_id_column",
+                                                                                     "type":  "string",
+                                                                                     "value":  "id"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "6",
+                                                                                     "name":  "item_name_column",
+                                                                                     "type":  "string",
+                                                                                     "value":  "item_name"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "7",
+                                                                                     "name":  "keyword_column",
+                                                                                     "type":  "string",
+                                                                                     "value":  "keyword"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "8",
+                                                                                     "name":  "actor_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "PASTE_APIFY_USERNAME~shopee-competitor-session-actor"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "9",
+                                                                                     "name":  "apify_token",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.APIFY_TOKEN || \u0027PASTE_APIFY_TOKEN_HERE\u0027}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "10",
+                                                                                     "name":  "market_host",
+                                                                                     "type":  "string",
+                                                                                     "value":  "shopee.com.br"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "11",
+                                                                                     "name":  "sort_by",
+                                                                                     "type":  "string",
+                                                                                     "value":  "relevancy"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "12",
+                                                                                     "name":  "max_pages_per_keyword",
+                                                                                     "type":  "number",
+                                                                                     "value":  1
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "13",
+                                                                                     "name":  "results_per_page",
+                                                                                     "type":  "number",
+                                                                                     "value":  60
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "14",
+                                                                                     "name":  "keyword_max_tokens",
+                                                                                     "type":  "number",
+                                                                                     "value":  4
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "15",
+                                                                                     "name":  "proxy_country",
+                                                                                     "type":  "string",
+                                                                                     "value":  "BR"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "16",
+                                                                                     "name":  "session_pool_store_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "shopee-br-session-pool"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "17",
+                                                                                     "name":  "session_pool_state_key",
+                                                                                     "type":  "string",
+                                                                                     "value":  "SESSION_POOL_STATE"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "18",
+                                                                                     "name":  "bootstrap_cookies_json",
+                                                                                     "type":  "string",
+                                                                                     "value":  "PASTE_BOOTSTRAP_COOKIES_JSON_ARRAY_HERE"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "19",
+                                                                                     "name":  "bootstrap_cookie_header",
+                                                                                     "type":  "string",
+                                                                                     "value":  "PASTE_BOOTSTRAP_COOKIE_HEADER_HERE"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "20",
+                                                                                     "name":  "navigation_timeout_secs",
+                                                                                     "type":  "number",
+                                                                                     "value":  45
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "21",
+                                                                                     "name":  "wait_for_search_response_secs",
+                                                                                     "type":  "number",
+                                                                                     "value":  20
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "22",
+                                                                                     "name":  "max_concurrency",
+                                                                                     "type":  "number",
+                                                                                     "value":  2
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "23",
+                                                                                     "name":  "headless",
+                                                                                     "type":  "boolean",
+                                                                                     "value":  true
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "24",
+                                                                                     "name":  "debug_screenshots",
+                                                                                     "type":  "boolean",
+                                                                                     "value":  false
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "25",
+                                                                                     "name":  "run_timeout_s",
+                                                                                     "type":  "number",
+                                                                                     "value":  1800
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -800,
+                                       320
+                                   ],
+                      "id":  "6dce8911-8c8b-41a8-8d48-2571dfbe1e08",
+                      "name":  "Workflow Config"
+                  },
+                  {
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "={{ $(\u0027Workflow Config\u0027).first().json.source_google_sheet_id }}",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "={{ $(\u0027Workflow Config\u0027).first().json.source_sheet_name }}",
+                                                           "mode":  "name"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       -560,
+                                       320
+                                   ],
+                      "id":  "fd1a83e3-2f55-4f3d-8bf8-4f11d21b3ea0",
+                      "name":  "Read Source Items"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const config = $(\\u0027Workflow Config\\u0027).first().json;\nconst rows = $input.all();\nconst ws = (v) =\u003e String(v ?? \\u0027\\u0027).replace(/\\s+/g, \\u0027 \\u0027).trim();\nconst token = ws(config.apify_token);\nconst actorId = ws(config.actor_id);\nif (!token || token === \\u0027PASTE_APIFY_TOKEN_HERE\\u0027) throw new Error(\\u0027Add your Apify token in Workflow Config -\u003e apify_token\\u0027);\nif (!actorId || actorId.includes(\\u0027PASTE_APIFY_USERNAME\\u0027)) throw new Error(\\u0027Set Workflow Config -\u003e actor_id to your custom Apify actor id\\u0027);\nconst sourceIdColumn = ws(config.source_id_column || \\u0027id\\u0027) || \\u0027id\\u0027;\nconst itemNameColumn = ws(config.item_name_column || \\u0027item_name\\u0027) || \\u0027item_name\\u0027;\nconst keywordColumn = ws(config.keyword_column || \\u0027keyword\\u0027) || \\u0027keyword\\u0027;\nconst products = [];\nfor (let index = 0; index \u003c rows.length; index += 1) {\n  const row = rows[index].json || {};\n  const itemName = ws(row[itemNameColumn] ?? row.item_name ?? \\u0027\\u0027);\n  if (!itemName) continue;\n  const sourceId = ws(row[sourceIdColumn] ?? row.id ?? row.item_id ?? String(index + 1));\n  const keyword = ws(row[keywordColumn] ?? row.keyword ?? \\u0027\\u0027);\n  const product = { sourceId, itemName };\n  if (keyword) product.keyword = keyword;\n  products.push(product);\n}\nif (!products.length) throw new Error(\\u0027No source items with item_name were found in Google Sheets\\u0027);\nconst body = {\n  products,\n  marketHost: ws(config.market_host || \\u0027shopee.com.br\\u0027) || \\u0027shopee.com.br\\u0027,\n  sortBy: ws(config.sort_by || \\u0027relevancy\\u0027) || \\u0027relevancy\\u0027,\n  maxPagesPerKeyword: Math.max(1, Number(config.max_pages_per_keyword) || 1),\n  resultsPerPage: Math.max(1, Math.min(Number(config.results_per_page) || 60, 60)),\n  keywordMaxTokens: Math.max(1, Number(config.keyword_max_tokens) || 4),\n  sessionPoolStoreId: ws(config.session_pool_store_id || \\u0027shopee-br-session-pool\\u0027) || \\u0027shopee-br-session-pool\\u0027,\n  sessionPoolStateKey: ws(config.session_pool_state_key || \\u0027SESSION_POOL_STATE\\u0027) || \\u0027SESSION_POOL_STATE\\u0027,\n  navigationTimeoutSecs: Math.max(15, Number(config.navigation_timeout_secs) || 45),\n  waitForSearchResponseSecs: Math.max(5, Number(config.wait_for_search_response_secs) || 20),\n  maxConcurrency: Math.max(1, Number(config.max_concurrency) || 2),\n  headless: config.headless !== false,\n  debugScreenshots: Boolean(config.debug_screenshots),\n  proxyConfiguration: {\n    useApifyProxy: true,\n    apifyProxyGroups: [\\u0027RESIDENTIAL\\u0027],\n    apifyProxyCountry: ws(config.proxy_country || \\u0027BR\\u0027) || \\u0027BR\\u0027\n  }\n};\nconst bootstrapCookiesJson = String(config.bootstrap_cookies_json || \\u0027\\u0027).trim();\nconst bootstrapCookieHeader = String(config.bootstrap_cookie_header || \\u0027\\u0027).trim();\nif (bootstrapCookiesJson \u0026\u0026 bootstrapCookiesJson !== \\u0027PASTE_BOOTSTRAP_COOKIES_JSON_ARRAY_HERE\\u0027) body.bootstrapCookiesJson = bootstrapCookiesJson;\nif (bootstrapCookieHeader \u0026\u0026 bootstrapCookieHeader !== \\u0027PASTE_BOOTSTRAP_COOKIE_HEADER_HERE\\u0027) body.bootstrapCookieHeader = bootstrapCookieHeader;\nreturn [{ json: {\n  token,\n  request_url: `https://api.apify.com/v2/acts/${actorId}/run-sync-get-dataset-items`,\n  query: { timeout: String(Math.max(300, Number(config.run_timeout_s) || 1800)), clean: \\u0027true\\u0027, format: \\u0027json\\u0027 },\n  body\n} }];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -300,
+                                       320
+                                   ],
+                      "id":  "5c72c4b7-7d23-4318-a23d-74dd68562ca1",
+                      "name":  "Build Actor Request"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "={{$json.request_url}}",
+                                         "sendQuery":  true,
+                                         "specifyQuery":  "json",
+                                         "jsonQuery":  "={{ JSON.stringify($json.query) }}",
+                                         "sendHeaders":  true,
+                                         "specifyHeaders":  "json",
+                                         "jsonHeaders":  "={{ JSON.stringify({ Authorization: `Bearer ${$json.token}`, \u0027Content-Type\u0027: \u0027application/json\u0027, Accept: \u0027application/json\u0027 }) }}",
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify($json.body) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       260,
+                                       320
+                                   ],
+                      "id":  "24de26ba-9b38-4311-a27d-62db8e35c10a",
+                      "name":  "Run Custom Apify Actor",
+                      "retryOnFail":  true,
+                      "maxTries":  2,
+                      "waitBetweenTries":  3000
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const entries = $input.all();\nconst output = [];\nconst fetchedAt = new Date().toISOString();\nfor (const entry of entries) {\n  const raw = entry.json;\n  if (Array.isArray(raw)) {\n    for (const row of raw) output.push({ json: { ...row, workflow_fetched_at: fetchedAt } });\n    continue;\n  }\n  if (Array.isArray(raw?.data)) {\n    for (const row of raw.data) output.push({ json: { ...row, workflow_fetched_at: fetchedAt } });\n    continue;\n  }\n  output.push({ json: { ...raw, workflow_fetched_at: fetchedAt } });\n}\nreturn output;"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       540,
+                                       320
+                                   ],
+                      "id":  "c25f0906-5ec5-4889-8dbc-dd80db5d5288",
+                      "name":  "Normalize Actor Results"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "={{ $(\u0027Workflow Config\u0027).first().json.output_google_sheet_id }}",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "={{ $(\u0027Workflow Config\u0027).first().json.output_sheet_name }}",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       820,
+                                       320
+                                   ],
+                      "id":  "ff6c1872-9c6b-43cb-822f-7d6f7a6e2568",
+                      "name":  "Append Rows To Google Sheets"
+                  },
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "cronExpression",
+                                                                           "expression":  "0 */2 * * *"
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -1040,
+                                       520
+                                   ],
+                      "id":  "8cc9f3c8-1c8d-4a3d-8f10-6ce1499d24ce",
+                      "name":  "Every 2 Hours"
+                  }
+              ],
+    "connections":  {
+                        "When clicking \u0027Execute workflow\u0027":  {
+                                                                           "main":  [
+                                                                                        {
+                                                                                            "node":  "Workflow Config",
+                                                                                            "type":  "main",
+                                                                                            "index":  0
+                                                                                        }
+                                                                                    ]
+                                                                       },
+                        "Every 2 Hours":  {
+                                              "main":  [
+                                                           {
+                                                               "node":  "Workflow Config",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                          },
+                        "Workflow Config":  {
+                                                "main":  [
+                                                             {
+                                                                 "node":  "Read Source Items",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                            },
+                        "Read Source Items":  {
+                                                  "main":  [
+                                                               {
+                                                                   "node":  "Build Actor Request",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                              },
+                        "Build Actor Request":  {
+                                                    "main":  [
+                                                                 {
+                                                                     "node":  "Run Custom Apify Actor",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                },
+                        "Run Custom Apify Actor":  {
+                                                       "main":  [
+                                                                    {
+                                                                        "node":  "Normalize Actor Results",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                   },
+                        "Normalize Actor Results":  {
+                                                        "main":  [
+                                                                     {
+                                                                         "node":  "Append Rows To Google Sheets",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                    }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1"
+                 }
+}
+

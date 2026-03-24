@@ -1,0 +1,356 @@
+﻿{
+  "name": "Shopee competitor search (Token-only n8n + Apify session actor)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        320
+      ],
+      "id": "6f9a58cf-2df4-4854-89c8-9b0d4c9f70c1",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-1",
+              "name": "source_google_sheet_id",
+              "type": "string",
+              "value": "PASTE_SOURCE_GOOGLE_SHEET_ID_HERE"
+            },
+            {
+              "id": "cfg-2",
+              "name": "source_sheet_name",
+              "type": "string",
+              "value": "products"
+            },
+            {
+              "id": "cfg-3",
+              "name": "output_google_sheet_id",
+              "type": "string",
+              "value": "PASTE_OUTPUT_GOOGLE_SHEET_ID_HERE"
+            },
+            {
+              "id": "cfg-4",
+              "name": "output_sheet_name",
+              "type": "string",
+              "value": "competitor_fetch"
+            },
+            {
+              "id": "cfg-5",
+              "name": "source_id_column",
+              "type": "string",
+              "value": "id"
+            },
+            {
+              "id": "cfg-6",
+              "name": "item_name_column",
+              "type": "string",
+              "value": "item_name"
+            },
+            {
+              "id": "cfg-7",
+              "name": "keyword_column",
+              "type": "string",
+              "value": "keyword"
+            },
+            {
+              "id": "cfg-8",
+              "name": "search_keyword_column",
+              "type": "string",
+              "value": "search_keyword"
+            },
+            {
+              "id": "cfg-9",
+              "name": "keyword_max_tokens",
+              "type": "number",
+              "value": 4
+            },
+            {
+              "id": "cfg-10",
+              "name": "market_host",
+              "type": "string",
+              "value": "shopee.com.br"
+            },
+            {
+              "id": "cfg-11",
+              "name": "apify_token",
+              "type": "string",
+              "value": "={{$env.APIFY_TOKEN || 'PASTE_APIFY_TOKEN_HERE'}}"
+            },
+            {
+              "id": "cfg-12",
+              "name": "sort_by",
+              "type": "string",
+              "value": "relevancy"
+            },
+            {
+              "id": "cfg-13",
+              "name": "max_pages_per_keyword",
+              "type": "number",
+              "value": 1
+            },
+            {
+              "id": "cfg-14",
+              "name": "results_per_page",
+              "type": "number",
+              "value": 60
+            },
+            {
+              "id": "cfg-15",
+              "name": "exclude_shop_id",
+              "type": "string",
+              "value": "={{$env.SHOPEE_SHOP_ID || ''}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -800,
+        320
+      ],
+      "id": "0f98ced6-5ea5-4328-b99a-b17d6f369fa9",
+      "name": "Workflow Config"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.apify.com/v2/users/me",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify({ Authorization: `Bearer ${$('Workflow Config').first().json.apify_token}`, Accept: 'application/json' }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        320
+      ],
+      "id": "10d36b20-54a7-42ce-8146-9f4f459f4b00",
+      "name": "Get Apify User"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Config').first().json.source_google_sheet_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Workflow Config').first().json.source_sheet_name }}",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -320,
+        320
+      ],
+      "id": "ec6796ce-b6de-4ff4-93cf-99e6d26776c0",
+      "name": "Read Source Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $('Workflow Config').first().json;\nconst rows = $input.all();\n\nfunction normalizeWhitespace(value) {\n  return String(value || '').replace(/\\s+/g, ' ').trim();\n}\n\nfunction stripAccents(value) {\n  return String(value || '')\n    .normalize('NFKD')\n    .replace(/[\\u0300-\\u036f]/g, '');\n}\n\nfunction cleanToken(token) {\n  return String(token || '')\n    .replace(/^[^0-9A-Za-z\\u00C0-\\u00FF]+|[^0-9A-Za-z\\u00C0-\\u00FF%+.-]+$/g, '')\n    .trim();\n}\n\nconst stopWords = new Set([\n  'a', 'as', 'o', 'os', 'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'com', 'para',\n  'por', 'sem', 'na', 'no', 'nas', 'nos', 'ou', 'um', 'uma', 'uns', 'umas', 'kit',\n  'unidade', 'unidades', 'und', 'un', 'bisnaga'\n]);\n\nconst unitTokens = new Set([\n  'g', 'kg', 'mg', 'mcg', 'ml', 'l', 'capsula', 'capsulas', 'caps', 'cap',\n  'comprimido', 'comprimidos', 'cp', 'sache', 'saches'\n]);\n\nfunction combineSizeTokens(tokens) {\n  const combined = [];\n\n  for (let index = 0; index < tokens.length; index++) {\n    const current = tokens[index];\n    const next = tokens[index + 1];\n    const normalizedNext = stripAccents(next).toLowerCase();\n\n    if (/^\\d+(?:[.,]\\d+)?$/.test(current) && unitTokens.has(normalizedNext)) {\n      combined.push(`${current}${next}`);\n      index += 1;\n      continue;\n    }\n\n    combined.push(current);\n  }\n\n  return combined;\n}\n\nfunction buildKeywordTokens(segment, maxTokens) {\n  const baseTokens = normalizeWhitespace(segment)\n    .split(/\\s+/)\n    .map(cleanToken)\n    .filter(Boolean);\n\n  const tokens = combineSizeTokens(baseTokens).filter((token) => {\n    const normalized = stripAccents(token).toLowerCase();\n    return !stopWords.has(normalized);\n  });\n\n  return tokens.slice(0, maxTokens);\n}\n\nfunction generateKeyword(itemName, maxTokens) {\n  const normalizedName = normalizeWhitespace(itemName);\n  if (!normalizedName) {\n    return '';\n  }\n\n  const segments = normalizedName\n    .split(/\\s[-|]\\s|[|]+|,\\s+|\\/\\s+(?=[A-Za-z\\u00C0-\\u00FF])/)\n    .map((segment) => normalizeWhitespace(segment))\n    .filter(Boolean);\n\n  const candidates = segments.length ? segments : [normalizedName];\n\n  for (const candidate of candidates) {\n    const tokens = buildKeywordTokens(candidate, maxTokens);\n    if (tokens.length > 0) {\n      return tokens.join(' ');\n    }\n  }\n\n  return normalizedName.split(/\\s+/).slice(0, maxTokens).join(' ');\n}\n\nconst sourceIdColumn = normalizeWhitespace(config.source_id_column || 'id') || 'id';\nconst itemNameColumn = normalizeWhitespace(config.item_name_column || 'item_name') || 'item_name';\nconst keywordColumn = normalizeWhitespace(config.keyword_column || 'keyword') || 'keyword';\nconst searchKeywordColumn = normalizeWhitespace(config.search_keyword_column || 'search_keyword') || 'search_keyword';\nconst keywordMaxTokens = Math.max(1, Number(config.keyword_max_tokens) || 4);\n\nconst output = [];\n\nfor (let index = 0; index < rows.length; index++) {\n  const row = rows[index].json || {};\n  const sourceId = normalizeWhitespace(row[sourceIdColumn] ?? row.id ?? row.item_id ?? String(index + 1));\n  const sourceItemName = normalizeWhitespace(row[itemNameColumn] ?? row.item_name ?? '');\n  const sourceKeywordInput = normalizeWhitespace(\n    row[keywordColumn] ?? row[searchKeywordColumn] ?? row.keyword ?? row.search_keyword ?? ''\n  );\n\n  if (!sourceItemName) {\n    continue;\n  }\n\n  const generatedKeyword = generateKeyword(sourceItemName, keywordMaxTokens);\n  const keyword = normalizeWhitespace(sourceKeywordInput || generatedKeyword);\n\n  if (!keyword) {\n    continue;\n  }\n\n  output.push({\n    json: {\n      source_id: sourceId,\n      source_item_name: sourceItemName,\n      source_keyword_input: sourceKeywordInput || null,\n      generated_keyword: generatedKeyword,\n      keyword,\n      keyword_mode: sourceKeywordInput ? 'sheet_override' : 'generated'\n    },\n    pairedItem: {\n      item: index\n    }\n  });\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        320
+      ],
+      "id": "874fb66c-bf94-4f70-891e-45d4a68eb5c0",
+      "name": "Generate Search Keywords"
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = $('Workflow Config').first().json;\nconst apifyUser = $('Get Apify User').first().json || {};\nconst inputs = $input.all();\n\nif (!inputs.length) {\n  return [];\n}\n\nconst ws = (value) => String(value ?? '').replace(/\\s+/g, ' ').trim();\nconst token = ws(config.apify_token);\nconst username = ws(apifyUser.data?.username ?? apifyUser.username);\nconst actorName = 'shopee-competitor-session-actor';\n\nif (!token || token === 'PASTE_APIFY_TOKEN_HERE') {\n  throw new Error('Add your Apify token in Workflow Config -> apify_token');\n}\n\nif (!username) {\n  throw new Error('Could not resolve your Apify username from the token.');\n}\n\nconst products = [];\nfor (let index = 0; index < inputs.length; index++) {\n  const row = inputs[index].json || {};\n  const itemName = ws(row.source_item_name || row.item_name);\n  const keyword = ws(row.keyword);\n  if (!itemName || !keyword) {\n    continue;\n  }\n\n  products.push({\n    sourceId: ws(row.source_id || String(index + 1)),\n    itemName,\n    keyword\n  });\n}\n\nif (!products.length) {\n  throw new Error('No source items with item_name were found after keyword generation');\n}\n\nconst actorId = `${username}~${actorName}`;\nconst body = {\n  products,\n  marketHost: ws(config.market_host || 'shopee.com.br') || 'shopee.com.br',\n  sortBy: ws(config.sort_by || 'relevancy') || 'relevancy',\n  maxPagesPerKeyword: Math.max(1, Number(config.max_pages_per_keyword) || 1),\n  resultsPerPage: Math.max(1, Math.min(Number(config.results_per_page) || 60, 60)),\n  keywordMaxTokens: Math.max(1, Number(config.keyword_max_tokens) || 4),\n  sessionPoolStoreId: 'shopee-br-session-pool',\n  sessionPoolStateKey: 'SESSION_POOL_STATE',\n  navigationTimeoutSecs: 45,\n  waitForSearchResponseSecs: 20,\n  maxConcurrency: 2,\n  headless: true,\n  debugScreenshots: false,\n  proxyConfiguration: {\n    useApifyProxy: true,\n    apifyProxyGroups: ['RESIDENTIAL'],\n    apifyProxyCountry: 'BR'\n  }\n};\n\nreturn [{\n  json: {\n    actor_id: actorId,\n    exclude_shop_id: ws(config.exclude_shop_id),\n    request_url: `https://api.apify.com/v2/acts/${actorId}/run-sync-get-dataset-items`,\n    query: {\n      timeout: '1800',\n      clean: 'true',\n      format: 'json'\n    },\n    body,\n    token\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        320
+      ],
+      "id": "0c056f3d-9ace-49c9-8c66-4d646a99c124",
+      "name": "Build Actor Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$json.request_url}}",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify($json.query) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify({ Authorization: `Bearer ${$json.token}`, 'Content-Type': 'application/json', Accept: 'application/json' }) }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        320
+      ],
+      "id": "318742a7-57d2-449a-a11c-4a8c37116eb4",
+      "name": "Run Custom Apify Actor",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Build Actor Request').first().json;\nconst excludeShopId = String(request.exclude_shop_id || '').trim();\nconst entries = $input.all();\nconst output = [];\nconst seen = new Set();\nconst fetchedAt = new Date().toISOString();\n\nfunction pushRow(row) {\n  if (!row || typeof row !== 'object') {\n    return;\n  }\n\n  const shopId = Number(row.shop_id ?? row.shopId);\n  const itemId = Number(row.item_id ?? row.itemId ?? row.id);\n\n  if (excludeShopId && Number.isFinite(shopId) && Number(excludeShopId) === shopId) {\n    return;\n  }\n\n  if (Number.isFinite(shopId) && Number.isFinite(itemId)) {\n    const dedupeKey = `${row.source_id ?? row.sourceId ?? row.keyword ?? ''}::${shopId}:${itemId}`;\n    if (seen.has(dedupeKey)) {\n      return;\n    }\n    seen.add(dedupeKey);\n  }\n\n  output.push({\n    json: {\n      ...row,\n      workflow_fetched_at: fetchedAt,\n      source: row.source || 'apify_custom_shopee_session_actor'\n    }\n  });\n}\n\nfor (const entry of entries) {\n  const raw = entry.json;\n\n  if (Array.isArray(raw)) {\n    for (const row of raw) {\n      pushRow(row);\n    }\n    continue;\n  }\n\n  if (Array.isArray(raw?.data)) {\n    for (const row of raw.data) {\n      pushRow(row);\n    }\n    continue;\n  }\n\n  pushRow(raw);\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        320
+      ],
+      "id": "08db53f5-2cdf-45df-a23c-1bd165c293dd",
+      "name": "Normalize Actor Results"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Config').first().json.output_google_sheet_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Workflow Config').first().json.output_sheet_name }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1060,
+        320
+      ],
+      "id": "535350fc-1694-4c76-a0e1-5c7e1c239723",
+      "name": "Append Rows To Google Sheets"
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Workflow Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Config": {
+      "main": [
+        [
+          {
+            "node": "Get Apify User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Apify User": {
+      "main": [
+        [
+          {
+            "node": "Read Source Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Source Items": {
+      "main": [
+        [
+          {
+            "node": "Generate Search Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Search Keywords": {
+      "main": [
+        [
+          {
+            "node": "Build Actor Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Actor Request": {
+      "main": [
+        [
+          {
+            "node": "Run Custom Apify Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Custom Apify Actor": {
+      "main": [
+        [
+          {
+            "node": "Normalize Actor Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Actor Results": {
+      "main": [
+        [
+          {
+            "node": "Append Rows To Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "shopee-competitor-session-actor",
+  "title": "Shopee Competitor Session Actor",
+  "description": "Starter Playwright actor for Shopee competitor searches with persisted sessions across runs.",
+  "version": "0.1",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "defaultRunOptions": {
+    "build": "latest",
+    "memoryMbytes": 2048,
+    "timeoutSecs": 1800
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "name": "Shopee competitor search (Custom Apify session actor + Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        320
+      ],
+      "id": "1c10c0e3-28ae-4bbf-b9b0-126bf0a94cc6",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5279e886-45ef-4a79-a846-3de89f3f937f",
+              "name": "keyword",
+              "type": "string",
+              "value": "regenesis premium"
+            },
+            {
+              "id": "8fffb7a2-44d8-4ac4-a763-a327f0bf0648",
+              "name": "market_host",
+              "type": "string",
+              "value": "shopee.com.br"
+            },
+            {
+              "id": "59ce3467-fd61-4519-b21a-7520bce5483c",
+              "name": "apify_token",
+              "type": "string",
+              "value": "={{$env.APIFY_TOKEN || 'PASTE_APIFY_TOKEN_HERE'}}"
+            },
+            {
+              "id": "5c4f57ec-115b-4ef1-bf4a-c1d911f17509",
+              "name": "actor_id",
+              "type": "string",
+              "value": "PASTE_APIFY_USERNAME~shopee-competitor-session-actor"
+            },
+            {
+              "id": "6254bd8f-77f7-4d97-b451-901d53585189",
+              "name": "max_items",
+              "type": "number",
+              "value": 60
+            },
+            {
+              "id": "53c327d7-b5ed-4420-88d2-9a8d030dbd16",
+              "name": "sort_by",
+              "type": "string",
+              "value": "relevancy"
+            },
+            {
+              "id": "1783f39f-2f2f-4b1d-b7d5-0f43dca5c99e",
+              "name": "exclude_shop_id",
+              "type": "string",
+              "value": "={{$env.SHOPEE_SHOP_ID || ''}}"
+            },
+            {
+              "id": "new-proxy-country",
+              "name": "proxy_country",
+              "type": "string",
+              "value": "BR"
+            },
+            {
+              "id": "new-session-store",
+              "name": "session_pool_store_id",
+              "type": "string",
+              "value": "shopee-br-session-pool"
+            },
+            {
+              "id": "new-session-key",
+              "name": "session_pool_state_key",
+              "type": "string",
+              "value": "SESSION_POOL_STATE"
+            },
+            {
+              "id": "new-bootstrap-json",
+              "name": "bootstrap_cookies_json",
+              "type": "string",
+              "value": "PASTE_BOOTSTRAP_COOKIES_JSON_ARRAY_HERE"
+            },
+            {
+              "id": "new-bootstrap-header",
+              "name": "bootstrap_cookie_header",
+              "type": "string",
+              "value": "PASTE_BOOTSTRAP_COOKIE_HEADER_HERE"
+            },
+            {
+              "id": "new-nav-timeout",
+              "name": "navigation_timeout_secs",
+              "type": "number",
+              "value": 45
+            },
+            {
+              "id": "new-response-timeout",
+              "name": "wait_for_search_response_secs",
+              "type": "number",
+              "value": 20
+            },
+            {
+              "id": "new-max-concurrency",
+              "name": "max_concurrency",
+              "type": "number",
+              "value": 2
+            },
+            {
+              "id": "new-headless",
+              "name": "headless",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "new-debug",
+              "name": "debug_screenshots",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "4f140589-fd96-43d3-adb8-f759fb600598",
+              "name": "run_timeout_s",
+              "type": "number",
+              "value": 1800
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -520,
+        320
+      ],
+      "id": "83b15759-b0f0-4d99-8f17-715e243ec65a",
+      "name": "Apify Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst ws = (value) => String(value ?? '').replace(/\\s+/g, ' ').trim();\nconst keyword = ws(input.keyword);\nconst token = ws(input.apify_token);\nconst actorId = ws(input.actor_id);\n\nif (!keyword) {\n  throw new Error('keyword is required');\n}\n\nif (!token || token === 'PASTE_APIFY_TOKEN_HERE') {\n  throw new Error('Add your Apify token in Apify Input -> apify_token');\n}\n\nif (!actorId || actorId.includes('PASTE_APIFY_USERNAME')) {\n  throw new Error('Set Apify Input -> actor_id to your custom Apify actor id');\n}\n\nconst marketHost = ws(input.market_host || 'shopee.com.br').toLowerCase() || 'shopee.com.br';\nconst maxItems = Math.max(1, Number(input.max_items) || 60);\nconst resultsPerPage = Math.max(1, Math.min(maxItems, 60));\nconst maxPagesPerKeyword = Math.max(1, Math.ceil(maxItems / 60));\nconst body = {\n  products: [\n    {\n      sourceId: 'manual-1',\n      itemName: keyword,\n      keyword\n    }\n  ],\n  marketHost,\n  sortBy: ws(input.sort_by || 'relevancy') || 'relevancy',\n  maxPagesPerKeyword,\n  resultsPerPage,\n  sessionPoolStoreId: ws(input.session_pool_store_id || 'shopee-br-session-pool') || 'shopee-br-session-pool',\n  sessionPoolStateKey: ws(input.session_pool_state_key || 'SESSION_POOL_STATE') || 'SESSION_POOL_STATE',\n  navigationTimeoutSecs: Math.max(15, Number(input.navigation_timeout_secs) || 45),\n  waitForSearchResponseSecs: Math.max(5, Number(input.wait_for_search_response_secs) || 20),\n  maxConcurrency: Math.max(1, Number(input.max_concurrency) || 2),\n  headless: input.headless !== false,\n  debugScreenshots: Boolean(input.debug_screenshots),\n  proxyConfiguration: {\n    useApifyProxy: true,\n    apifyProxyGroups: ['RESIDENTIAL'],\n    apifyProxyCountry: ws(input.proxy_country || 'BR') || 'BR'\n  }\n};\n\nconst bootstrapCookiesJson = String(input.bootstrap_cookies_json || '').trim();\nconst bootstrapCookieHeader = String(input.bootstrap_cookie_header || '').trim();\nif (bootstrapCookiesJson && bootstrapCookiesJson !== 'PASTE_BOOTSTRAP_COOKIES_JSON_ARRAY_HERE') {\n  body.bootstrapCookiesJson = bootstrapCookiesJson;\n}\nif (bootstrapCookieHeader && bootstrapCookieHeader !== 'PASTE_BOOTSTRAP_COOKIE_HEADER_HERE') {\n  body.bootstrapCookieHeader = bootstrapCookieHeader;\n}\n\nreturn [{\n  json: {\n    keyword,\n    market_host: marketHost,\n    exclude_shop_id: ws(input.exclude_shop_id),\n    actor_id: actorId,\n    request_url: `https://api.apify.com/v2/acts/${actorId}/run-sync-get-dataset-items`,\n    query: {\n      timeout: String(Math.max(300, Number(input.run_timeout_s) || 1800)),\n      clean: 'true',\n      format: 'json'\n    },\n    body,\n    token\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -220,
+        320
+      ],
+      "id": "822ec26d-5bf3-4849-81be-503ee9907466",
+      "name": "Build Actor Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$json.request_url}}",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify($json.query) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify({\n  Authorization: `Bearer ${$json.token}`,\n  'Content-Type': 'application/json',\n  Accept: 'application/json'\n}) }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        60,
+        320
+      ],
+      "id": "1a4d7ac7-14da-42c5-bca3-ccce28422098",
+      "name": "Run Custom Apify Actor",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Build Actor Request').first().json;\nconst excludeShopId = String(request.exclude_shop_id || '').trim();\nconst entries = $input.all();\nconst output = [];\nconst seen = new Set();\nconst fetchedAt = new Date().toISOString();\n\nfunction pushRow(row) {\n  if (!row || typeof row !== 'object') {\n    return;\n  }\n\n  const shopId = Number(row.shop_id ?? row.shopId);\n  const itemId = Number(row.item_id ?? row.itemId ?? row.id);\n\n  if (excludeShopId && Number.isFinite(shopId) && Number(excludeShopId) === shopId) {\n    return;\n  }\n\n  if (Number.isFinite(shopId) && Number.isFinite(itemId)) {\n    const dedupeKey = `${row.source_id ?? row.sourceId ?? row.keyword ?? ''}::${shopId}:${itemId}`;\n    if (seen.has(dedupeKey)) {\n      return;\n    }\n    seen.add(dedupeKey);\n  }\n\n  output.push({\n    json: {\n      ...row,\n      workflow_fetched_at: fetchedAt,\n      source: row.source || 'apify_custom_shopee_session_actor'\n    }\n  });\n}\n\nfor (const entry of entries) {\n  const raw = entry.json;\n\n  if (Array.isArray(raw)) {\n    for (const row of raw) {\n      pushRow(row);\n    }\n    continue;\n  }\n\n  if (Array.isArray(raw?.data)) {\n    for (const row of raw.data) {\n      pushRow(row);\n    }\n    continue;\n  }\n\n  pushRow(raw);\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        340,
+        320
+      ],
+      "id": "d8144f98-82d2-4d3d-8323-f825a20b6cd3",
+      "name": "Normalize Actor Results"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_GOOGLE_SHEET_ID_HERE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "competitor_fetch",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        620,
+        320
+      ],
+      "id": "0b7993a5-0b6e-49c0-8d15-1e34e8adef48",
+      "name": "Append Rows To Google Sheets"
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Apify Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify Input": {
+      "main": [
+        [
+          {
+            "node": "Build Actor Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Actor Request": {
+      "main": [
+        [
+          {
+            "node": "Run Custom Apify Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Custom Apify Actor": {
+      "main": [
+        [
+          {
+            "node": "Normalize Actor Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Actor Results": {
+      "main": [
+        [
+          {
+            "node": "Append Rows To Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

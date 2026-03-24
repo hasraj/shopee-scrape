@@ -1,0 +1,1074 @@
+﻿{
+    "name":  "Shopee update_price",
+    "nodes":  [
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -864,
+                                       448
+                                   ],
+                      "id":  "e1e7ede6-1b64-41cf-911f-7d143caed453",
+                      "name":  "When clicking Ã¢â‚¬ËœExecute workflowÃ¢â‚¬â„¢"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const crypto = require(\u0027crypto\u0027);\n\nconst cfg = $(\u0027Shopee Config\u0027).first().json;\nconst partner_id = Number(cfg.partner_id);\nconst partner_key = cfg.partner_key;\nconst path = \u0027/api/v2/auth/access_token/get\u0027;\nconst timestamp = Math.floor(Date.now() / 1000).toString();\nconst shop_id = Number(cfg.shop_id);\nconst refresh_token = $input.first().json.refresh_token;\n\nconst baseString = `${partner_id}${path}${timestamp}`;\nconst sign = crypto\n  .createHmac(\u0027sha256\u0027, partner_key)\n  .update(baseString)\n  .digest(\u0027hex\u0027);\n\nreturn {\n  json: {\n    url: `https://partner.shopeemobile.com/api/v2/auth/access_token/get`,\n    params: {\n      partner_id,\n      timestamp,\n      sign\n    },\n    body:{\n      partner_id,\n      shop_id,\n      refresh_token\n    }\n  }\n};"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       0,
+                                       0
+                                   ],
+                      "id":  "11539f63-b267-4add-be3f-7742f99a09b3",
+                      "name":  "Code4"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "token_live_encrypted",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "partner_id",
+                                                                            "displayName":  "partner_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "refresh_token",
+                                                                            "displayName":  "refresh_token",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "access_token",
+                                                                            "displayName":  "access_token",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "expire_in",
+                                                                            "displayName":  "expire_in",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "request_id",
+                                                                            "displayName":  "request_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "error",
+                                                                            "displayName":  "error",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "message",
+                                                                            "displayName":  "message",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "shop_id",
+                                                                            "displayName":  "shop_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "token_generated_time",
+                                                                            "displayName":  "token_generated_time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       944,
+                                       48
+                                   ],
+                      "id":  "c3c367fd-e064-40b0-8d99-d6f07784d7ba",
+                      "name":  "Append row in sheet1",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "={{$json.url}}",
+                                         "sendQuery":  true,
+                                         "specifyQuery":  "json",
+                                         "jsonQuery":  "={{ JSON.stringify($json.params) }}",
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify($json.body) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       192,
+                                       0
+                                   ],
+                      "id":  "cb25e5af-f9d2-4f44-8cb3-15e0a3b3771d",
+                      "name":  "auth/access_token/get",
+                      "retryOnFail":  true,
+                      "maxTries":  5,
+                      "waitBetweenTries":  5000
+                  },
+                  {
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "token_live_encrypted",
+                                                           "mode":  "name"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       -608,
+                                       448
+                                   ],
+                      "id":  "e3521886-be1c-4c65-b829-52a39a4bacf4",
+                      "name":  "get_token",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -464,
+                                       624
+                                   ],
+                      "id":  "51717618-aa56-44be-a656-439fe6a795b0",
+                      "name":  "Wait",
+                      "webhookId":  "6a9f1e75-8d6f-4ef0-9593-3b0158fe6094"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const cfg = $(\u0027Shopee Config\u0027).first().json;\nconst PREFIX = cfg.prefix;\nconst SUFFIX = cfg.suffix;\n\nconst now = new Date().toISOString();\n\nfunction encodeToken(token) {\n  if (!token) return \u0027\u0027;\n  const wrapped = `${PREFIX}${token}${SUFFIX}`;\n  return Buffer.from(wrapped, \u0027utf8\u0027).toString(\u0027base64\u0027);\n}\n\nreturn items.map(item =\u003e ({\n  json: {\n    ...item.json,\n    partner_id: \u0027\u0027,\n    shop_id: \u0027\u0027,\n    refresh_token: encodeToken(item.json.refresh_token),\n    access_token: encodeToken(item.json.access_token),\n    token_generated_time: now\n  }\n}));"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       368,
+                                       0
+                                   ],
+                      "id":  "e79424bb-a821-4837-addc-d077529d62f1",
+                      "name":  "Code5"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const cfg = $(\u0027Shopee Config\u0027).first().json;\nconst PREFIX = cfg.prefix;\nconst SUFFIX = cfg.suffix;\n\nfunction decodeToken(encoded) {\n  if (!encoded) return \u0027\u0027;\n\n  const raw = String(encoded).trim();\n\n  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 !== 0) {\n    return raw;\n  }\n\n  try {\n    const decoded = Buffer.from(raw, \u0027base64\u0027).toString(\u0027utf8\u0027);\n\n    if (decoded.startsWith(PREFIX) \u0026\u0026 decoded.endsWith(SUFFIX)) {\n      return decoded.slice(PREFIX.length, decoded.length - SUFFIX.length);\n    }\n\n    return raw;\n  } catch {\n    return raw;\n  }\n}\n\nreturn items.map(item =\u003e {\n  const row = item.json;\n\n  const tokenTime = new Date(row.token_generated_time);\n  const now = new Date();\n\n  const diffMs = now - tokenTime;\n  const diffSeconds = Math.floor(diffMs / 1000);\n  const diffHours = diffMs / (1000 * 60 * 60);\n\n  const expireIn = Number(row.expire_in);\n  const remainingSeconds = Math.max(expireIn - diffSeconds, 0);\n  const expired = diffSeconds \u003e expireIn;\n\n  return {\n    json: {\n      ...row,\n      refresh_token: decodeToken(row.refresh_token),\n      access_token: decodeToken(row.access_token),\n      hours_passed: Number(diffHours.toFixed(2)),\n      seconds_passed: diffSeconds,\n      remaining_seconds: remainingSeconds,\n      expired\n    }\n  };\n});"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -400,
+                                       352
+                                   ],
+                      "id":  "577cf5bd-ff5a-427c-8af1-9ce5707dc68d",
+                      "name":  "Code6"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "3f1ee444-74fc-4f9b-8310-d00dc6815d75",
+                                                                                   "leftValue":  "={{ $json.remaining_seconds }}",
+                                                                                   "rightValue":  3600,
+                                                                                   "operator":  {
+                                                                                                    "type":  "number",
+                                                                                                    "operation":  "lt"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       -192,
+                                       352
+                                   ],
+                      "id":  "b6e46582-2f4b-4ea0-ad4e-5e2aff310016",
+                      "name":  "If"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const cfg = $(\u0027Shopee Config\u0027).first().json;\nconst PREFIX = cfg.prefix;\nconst SUFFIX = cfg.suffix;\n\nfunction decodeToken(encoded) {\n  if (!encoded) return \u0027\u0027;\n\n  const raw = String(encoded).trim();\n\n  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 !== 0) {\n    return raw;\n  }\n\n  try {\n    const decoded = Buffer.from(raw, \u0027base64\u0027).toString(\u0027utf8\u0027);\n\n    if (decoded.startsWith(PREFIX) \u0026\u0026 decoded.endsWith(SUFFIX)) {\n      return decoded.slice(PREFIX.length, decoded.length - SUFFIX.length);\n    }\n\n    return raw;\n  } catch {\n    return raw;\n  }\n}\n\nreturn items.map(item =\u003e ({\n  json: {\n    ...item.json,\n    refresh_token: decodeToken(item.json.refresh_token),\n    access_token: decodeToken(item.json.access_token)\n  }\n}));"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       64,
+                                       368
+                                   ],
+                      "id":  "335c91e5-38cf-45e4-9387-64e2675ad8ea",
+                      "name":  "final_token"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       1136,
+                                       64
+                                   ],
+                      "id":  "12b959c8-ad53-4b07-8452-c8b9a617dc4c",
+                      "name":  "Wait2",
+                      "webhookId":  "6a9f1e75-8d6f-4ef0-9593-3b0158fe6094"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       704,
+                                       80
+                                   ],
+                      "id":  "b91d68bd-f51d-4aeb-ae2d-d1075a901383",
+                      "name":  "Wait3",
+                      "webhookId":  "6a9f1e75-8d6f-4ef0-9593-3b0158fe6094"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "clear",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "token_live_encrypted",
+                                                           "mode":  "name"
+                                                       },
+                                         "keepFirstRow":  true
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       544,
+                                       0
+                                   ],
+                      "id":  "cdfddc6c-ba38-4982-a077-3594ef1c4717",
+                      "name":  "Clear sheet",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "={{ $json.url }}",
+                                         "sendQuery":  true,
+                                         "specifyQuery":  "json",
+                                         "jsonQuery":  "={{ JSON.stringify($json.params) }}",
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify($json.body) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       944,
+                                       368
+                                   ],
+                      "id":  "90f9e11b-cbfb-44fb-99e2-0b792a2b6c84",
+                      "name":  "update_price",
+                      "retryOnFail":  true,
+                      "maxTries":  5,
+                      "waitBetweenTries":  5000,
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "update_price_live",
+                                                           "mode":  "name"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       256,
+                                       368
+                                   ],
+                      "id":  "e60394d1-cacc-40fe-86f2-fc6488127e91",
+                      "name":  "Get row(s) in sheet",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.splitInBatches",
+                      "typeVersion":  3,
+                      "position":  [
+                                       544,
+                                       352
+                                   ],
+                      "id":  "af38405b-23f6-49be-b103-2779ca1f43e3",
+                      "name":  "Loop Over Items"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const path = \"/api/v2/product/update_price\";\nconst timestamp = Math.floor(Date.now() / 1000);\n\nconst crypto = require(\u0027crypto\u0027);\nconst cfg = $(\u0027Shopee Config\u0027).first().json;\nconst partnerId = Number(cfg.partner_id);\nconst partnerKey = cfg.partner_key;\nconst shopId = Number(cfg.shop_id);\nconst accessToken = String($(\u0027final_token\u0027).first().json.access_token).trim();\n\nconst baseString = `${partnerId}${path}${timestamp}${accessToken}${shopId}`;\nconst sign = crypto\n  .createHmac(\u0027sha256\u0027, partnerKey)\n  .update(baseString)\n  .digest(\u0027hex\u0027);\n\nlet parsedPriceList = $json.price_list;\n\nif (typeof parsedPriceList === \u0027string\u0027) {\n  parsedPriceList = JSON.parse(parsedPriceList);\n}\n\nreturn [\n  {\n    json: {\n      url: `https://partner.shopeemobile.com${path}`,\n      params: {\n        partner_id: partnerId,\n        timestamp: timestamp,\n        access_token: accessToken,\n        shop_id: shopId,\n        sign: sign,\n      },\n      body: {\n        item_id: Number($json.item_id),\n        price_list: parsedPriceList\n      }\n    }\n  }\n];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       768,
+                                       368
+                                   ],
+                      "id":  "b30a6d18-e3bf-421b-b012-156df0eb1a24",
+                      "name":  "Code11"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const item_id_list = \u002722499216422\u0027;\n\nconst path = \"/api/v2/product/get_item_base_info\";\nconst timestamp = Math.floor(Date.now() / 1000);\n\nconst crypto = require(\u0027crypto\u0027);\nconst cfg = $(\u0027Shopee Config\u0027).first().json;\nconst partnerId = Number(cfg.partner_id);\nconst partnerKey = cfg.partner_key;\nconst shopId = Number(cfg.shop_id);\nconst accessToken = $(\u0027final_token\u0027).first().json.access_token;\n\nconst baseString = `${partnerId}${path}${timestamp}${accessToken}${shopId}`;\nconst sign = crypto.createHmac(\u0027sha256\u0027, partnerKey).update(baseString).digest(\u0027hex\u0027);\n\nreturn {\njson: {\nurl: `https://partner.shopeemobile.com${path}`,\nparams: {\npartner_id: partnerId,\ntimestamp: timestamp,\naccess_token: accessToken,\nshop_id: shopId,\nsign: sign,\nitem_id_list: item_id_list \n}\n}\n};"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       240,
+                                       880
+                                   ],
+                      "id":  "4751d945-484e-4f26-a25b-c5a8e5574a80",
+                      "name":  "Code3"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "={{ $json.url }}",
+                                         "sendQuery":  true,
+                                         "specifyQuery":  "json",
+                                         "jsonQuery":  "={{ JSON.stringify($json.params) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       480,
+                                       880
+                                   ],
+                      "id":  "9b284c0e-68d6-4748-921f-7e7bd2306b0c",
+                      "name":  "product/get_item_base_info1"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const apiResponse = $input.first().json;\nconst items = apiResponse.response.item_list || [];\n\nreturn items.map(item =\u003e ({\n  json: item\n}));"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       704,
+                                       880
+                                   ],
+                      "id":  "5f8d64f8-7532-4bb4-8468-92d0dac247da",
+                      "name":  "Code10"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       1600,
+                                       352
+                                   ],
+                      "id":  "f6884e8f-47c7-4d11-96b6-e6ede0453e3b",
+                      "name":  "Wait1",
+                      "webhookId":  "2b31a083-d6dd-4cd8-ac13-5ceeba3c1386"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       384,
+                                       512
+                                   ],
+                      "id":  "8174605f-c4a1-47c5-922c-d3d54b5436e0",
+                      "name":  "Wait4",
+                      "webhookId":  "7f6ec82b-afad-4792-a80f-46c4068ca410"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const items = $(\u0027Code11\u0027).all();\n\nconst item_id = items[0].json.body.item_id;\n\nconst resp = $input.all();\n\nconst updated_price = resp[0].json.response.success_list[0].original_price;\n\nconst output = \u0027Success: Item id: \u0027+item_id+\u0027 update price: \u0027+updated_price;\n\n\nreturn [\n  {\n    json: {\n      output\n    }\n  }\n];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1264,
+                                       272
+                                   ],
+                      "id":  "1b34e78d-8798-462f-a76b-5f3df614d3cf",
+                      "name":  "Code"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const items = $(\u0027Code11\u0027).all();\n\nconst item_id = items[0].json.body.item_id;\n\nconst output = \u0027Error: Item id: \u0027+item_id+\u0027 price update failed.\u0027;\n\n\nreturn [\n  {\n    json: {\n      output\n    }\n  }\n];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1376,
+                                       384
+                                   ],
+                      "id":  "6718d499-ab69-46a2-a8ef-b49e4107ce82",
+                      "name":  "Code1"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       976,
+                                       576
+                                   ],
+                      "id":  "8e5f04bb-3c0a-486c-a0bf-1ee88105cb66",
+                      "name":  "Wait5",
+                      "webhookId":  "7f6ec82b-afad-4792-a80f-46c4068ca410"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "update_price_log",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       704,
+                                       560
+                                   ],
+                      "id":  "7e32775f-353f-4d4d-b273-76f2befd3232",
+                      "name":  "Append row in sheet",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "fromEmail":  "n8nworkflowError\u003cn8n.famivita.com\u003e",
+                                         "toEmail":  "abuazam45@gmail.com, sommer.seb@gmail.com",
+                                         "subject":  "=URGENT: Shopee update_price error",
+                                         "html":  "=Shopee update_price error. skip this item and continue to next item.",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.emailSend",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       1168,
+                                       384
+                                   ],
+                      "id":  "e5c9ee4d-3dcd-4ee0-aeab-96e66b755bfb",
+                      "name":  "Send email2",
+                      "webhookId":  "6f1ae126-bf52-480e-af64-6841628379a2",
+                      "credentials":  {
+                                          "smtp":  {
+                                                       "id":  "AYh6kUpbF9rcffTg",
+                                                       "name":  "SMTP account"
+                                                   }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "partnerId",
+                                                                                     "name":  "partner_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_PARTNER_ID}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "partnerKey",
+                                                                                     "name":  "partner_key",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_PARTNER_KEY}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "shopId",
+                                                                                     "name":  "shop_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_SHOP_ID}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "tokenPrefix",
+                                                                                     "name":  "prefix",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_TOKEN_PREFIX}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "tokenSuffix",
+                                                                                     "name":  "suffix",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_TOKEN_SUFFIX}}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -672,
+                                       448
+                                   ],
+                      "id":  "f21bd3d7-55f7-4ab8-8d41-89f51bb1abca",
+                      "name":  "Shopee Config"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "When clicking Ã¢â‚¬ËœExecute workflowÃ¢â‚¬â„¢":  {
+                                                                              "main":  [
+                                                                                           [
+                                                                                               {
+                                                                                                   "node":  "Shopee Config",
+                                                                                                   "type":  "main",
+                                                                                                   "index":  0
+                                                                                               }
+                                                                                           ]
+                                                                                       ]
+                                                                          },
+                        "Code4":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "auth/access_token/get",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "auth/access_token/get":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Code5",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "get_token":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Code6",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ],
+                                                       [
+                                                           {
+                                                               "node":  "Wait",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "Wait":  {
+                                     "main":  [
+                                                  [
+                                                      {
+                                                          "node":  "get_token",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                                  ]
+                                              ]
+                                 },
+                        "Code5":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Clear sheet",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Code6":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "If",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "If":  {
+                                   "main":  [
+                                                [
+                                                    {
+                                                        "node":  "Code4",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                                ],
+                                                [
+                                                    {
+                                                        "node":  "final_token",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                                ]
+                                            ]
+                               },
+                        "Append row in sheet1":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "final_token",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ],
+                                                                  [
+                                                                      {
+                                                                          "node":  "Wait2",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "final_token":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Get row(s) in sheet",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Wait2":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Append row in sheet1",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Wait3":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Clear sheet",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Clear sheet":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Append row in sheet1",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ],
+                                                         [
+                                                             {
+                                                                 "node":  "Wait3",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "update_price":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Code",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ],
+                                                          [
+                                                              {
+                                                                  "node":  "Send email2",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Get row(s) in sheet":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Loop Over Items",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ],
+                                                                 [
+                                                                     {
+                                                                         "node":  "Wait4",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Loop Over Items":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Append row in sheet",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ],
+                                                             [
+                                                                 {
+                                                                     "node":  "Code11",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Code11":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "update_price",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Code3":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "product/get_item_base_info1",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "product/get_item_base_info1":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Code10",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Code10":  {
+                                       "main":  [
+                                                    [
+
+                                                    ]
+                                                ]
+                                   },
+                        "Wait1":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Loop Over Items",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Wait4":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Get row(s) in sheet",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Code":  {
+                                     "main":  [
+                                                  [
+                                                      {
+                                                          "node":  "Wait1",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                                  ]
+                                              ]
+                                 },
+                        "Code1":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Wait1",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Wait5":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Append row in sheet",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Append row in sheet":  {
+                                                    "main":  [
+                                                                 [
+
+                                                                 ],
+                                                                 [
+                                                                     {
+                                                                         "node":  "Wait5",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Send email2":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Code1",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Shopee Config":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "get_token",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "timezone":  "America/Sao_Paulo",
+                     "callerPolicy":  "workflowsFromSameOwner"
+                 },
+    "versionId":  "a3756176-f5f7-47a4-8a43-6f3b8154b8fa",
+    "meta":  {
+                 "instanceId":  "365f57b0e0eac50a41d76dc86a287786968875fd8f0a20f7c48135cf59f09396"
+             },
+    "id":  "8iAMasetPoKoJSEw",
+    "tags":  [
+
+             ]
+}

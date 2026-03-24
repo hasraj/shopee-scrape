@@ -1,0 +1,1672 @@
+﻿{
+    "name":  "Shopee get_item_list and get_item_base_info",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const crypto = require('crypto');\n\nconst cfg = $('Shopee Config').first().json;\nconst partner_id = Number(cfg.partner_id);\nconst partner_key = cfg.partner_key;\nconst path = '/api/v2/auth/access_token/get';\nconst timestamp = Math.floor(Date.now() / 1000).toString();\nconst shop_id = Number(cfg.shop_id);\nconst refresh_token = $input.first().json.refresh_token;\n\nconst baseString = `${partner_id}${path}${timestamp}`;\nconst sign = crypto\n  .createHmac('sha256', partner_key)\n  .update(baseString)\n  .digest('hex');\n\nreturn {\n  json: {\n    url: 'https://partner.shopeemobile.com/api/v2/auth/access_token/get',\n    params: {\n      partner_id,\n      timestamp,\n      sign\n    },\n    body: {\n      partner_id,\n      shop_id,\n      refresh_token\n    }\n  }\n};"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       0,
+                                       0
+                                   ],
+                      "id":  "3f418f6e-f975-478f-af4f-3a821d3d5ec9",
+                      "name":  "Code4"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "token_live_encrypted",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "partner_id",
+                                                                            "displayName":  "partner_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "refresh_token",
+                                                                            "displayName":  "refresh_token",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "access_token",
+                                                                            "displayName":  "access_token",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "expire_in",
+                                                                            "displayName":  "expire_in",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "request_id",
+                                                                            "displayName":  "request_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "error",
+                                                                            "displayName":  "error",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "message",
+                                                                            "displayName":  "message",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "shop_id",
+                                                                            "displayName":  "shop_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "token_generated_time",
+                                                                            "displayName":  "token_generated_time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       944,
+                                       48
+                                   ],
+                      "id":  "ac82f81b-75ef-4a6f-a38f-f19ec3dec1c8",
+                      "name":  "Append row in sheet1",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "={{$json.url}}",
+                                         "sendQuery":  true,
+                                         "specifyQuery":  "json",
+                                         "jsonQuery":  "={{ JSON.stringify($json.params) }}",
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify($json.body) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       192,
+                                       0
+                                   ],
+                      "id":  "650a1ed9-27ec-4559-93d1-befe43223355",
+                      "name":  "auth/access_token/get",
+                      "retryOnFail":  true,
+                      "maxTries":  5,
+                      "waitBetweenTries":  5000
+                  },
+                  {
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "token_live_encrypted",
+                                                           "mode":  "name"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       -608,
+                                       448
+                                   ],
+                      "id":  "cf712db3-bb59-46bc-b52d-72fe117256cd",
+                      "name":  "get_token",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -464,
+                                       624
+                                   ],
+                      "id":  "2b444c34-fdab-4032-b1c7-d4ec677018a2",
+                      "name":  "Wait",
+                      "webhookId":  "6a9f1e75-8d6f-4ef0-9593-3b0158fe6094"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const cfg = $('Shopee Config').first().json;\nconst PREFIX = cfg.prefix;\nconst SUFFIX = cfg.suffix;\n\nconst now = new Date().toISOString();\n\nfunction encodeToken(token) {\n  if (!token) return '';\n  const wrapped = `${PREFIX}${token}${SUFFIX}`;\n  return Buffer.from(wrapped, 'utf8').toString('base64');\n}\n\nreturn items.map(item => ({\n  json: {\n    ...item.json,\n    partner_id: '',\n    shop_id: '',\n    refresh_token: encodeToken(item.json.refresh_token),\n    access_token: encodeToken(item.json.access_token),\n    token_generated_time: now\n  }\n}));"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       368,
+                                       0
+                                   ],
+                      "id":  "967acdad-f4f4-4502-87e0-2b3497902338",
+                      "name":  "Code5"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const cfg = $('Shopee Config').first().json;\nconst PREFIX = cfg.prefix;\nconst SUFFIX = cfg.suffix;\n\nfunction decodeToken(encoded) {\n  if (!encoded) return '';\n\n  const raw = String(encoded).trim();\n\n  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 !== 0) {\n    return raw;\n  }\n\n  try {\n    const decoded = Buffer.from(raw, 'base64').toString('utf8');\n\n    if (decoded.startsWith(PREFIX) && decoded.endsWith(SUFFIX)) {\n      return decoded.slice(PREFIX.length, decoded.length - SUFFIX.length);\n    }\n\n    return raw;\n  } catch {\n    return raw;\n  }\n}\n\nreturn items.map(item => {\n  const row = item.json;\n\n  const tokenTime = new Date(row.token_generated_time);\n  const now = new Date();\n\n  const diffMs = now - tokenTime;\n  const diffSeconds = Math.floor(diffMs / 1000);\n  const diffHours = diffMs / (1000 * 60 * 60);\n\n  const expireIn = Number(row.expire_in);\n  const remainingSeconds = Math.max(expireIn - diffSeconds, 0);\n  const expired = diffSeconds > expireIn;\n\n  return {\n    json: {\n      ...row,\n      refresh_token: decodeToken(row.refresh_token),\n      access_token: decodeToken(row.access_token),\n      hours_passed: Number(diffHours.toFixed(2)),\n      seconds_passed: diffSeconds,\n      remaining_seconds: remainingSeconds,\n      expired\n    }\n  };\n});"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -400,
+                                       352
+                                   ],
+                      "id":  "d786cc97-f484-450e-9e33-cb149a184756",
+                      "name":  "Code6"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "3f1ee444-74fc-4f9b-8310-d00dc6815d75",
+                                                                                   "leftValue":  "={{ $json.remaining_seconds }}",
+                                                                                   "rightValue":  1800,
+                                                                                   "operator":  {
+                                                                                                    "type":  "number",
+                                                                                                    "operation":  "lt"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       -192,
+                                       352
+                                   ],
+                      "id":  "6e5c6d04-7d66-44ab-a903-c738dbcc3cbe",
+                      "name":  "If"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const cfg = $('Shopee Config').first().json;\nconst PREFIX = cfg.prefix;\nconst SUFFIX = cfg.suffix;\n\nfunction decodeToken(encoded) {\n  if (!encoded) return '';\n\n  const raw = String(encoded).trim();\n\n  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 !== 0) {\n    return raw;\n  }\n\n  try {\n    const decoded = Buffer.from(raw, 'base64').toString('utf8');\n\n    if (decoded.startsWith(PREFIX) && decoded.endsWith(SUFFIX)) {\n      return decoded.slice(PREFIX.length, decoded.length - SUFFIX.length);\n    }\n\n    return raw;\n  } catch {\n    return raw;\n  }\n}\n\nreturn items.map(item => ({\n  json: {\n    ...item.json,\n    refresh_token: decodeToken(item.json.refresh_token),\n    access_token: decodeToken(item.json.access_token)\n  }\n}));"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       64,
+                                       368
+                                   ],
+                      "id":  "03808e2a-cfa5-4f8b-9e04-e4dea31513f9",
+                      "name":  "final_token"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       1136,
+                                       64
+                                   ],
+                      "id":  "ad08fe60-3529-470b-b761-49affeb892a8",
+                      "name":  "Wait2",
+                      "webhookId":  "6a9f1e75-8d6f-4ef0-9593-3b0158fe6094"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       704,
+                                       80
+                                   ],
+                      "id":  "5570e595-91f1-4807-84bc-428d6a917797",
+                      "name":  "Wait3",
+                      "webhookId":  "6a9f1e75-8d6f-4ef0-9593-3b0158fe6094"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "clear",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "token_live_encrypted",
+                                                           "mode":  "name"
+                                                       },
+                                         "keepFirstRow":  true
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       544,
+                                       0
+                                   ],
+                      "id":  "28b4fffd-65a0-4eaa-a3b9-5e4890b8ed80",
+                      "name":  "Clear sheet",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const cfg = $(\u0027Shopee Config\u0027).first().json;\nconst partnerId = Number(cfg.partner_id);\nconst partnerKey = cfg.partner_key;\nconst shopId = Number(cfg.shop_id);\nconst accessToken = $(\u0027final_token\u0027).first().json.access_token;\n\nconst crypto = require(\u0027crypto\u0027);\nconst path = \u0027/api/v2/product/get_item_list\u0027;\nconst timestamp = Math.floor(Date.now() / 1000);\n\nconst baseString = `${partnerId}${path}${timestamp}${accessToken}${shopId}`;\nconst sign = crypto.createHmac(\u0027sha256\u0027, partnerKey).update(baseString).digest(\u0027hex\u0027);\n\nreturn {\n  json: {\n    url: `https://partner.shopeemobile.com${path}`,\n    params: {\n      partner_id: partnerId,\n      timestamp,\n      access_token: accessToken,\n      shop_id: shopId,\n      sign,\n      offset: 0,\n      page_size: 50,\n      item_status: \u0027NORMAL\u0027\n    }\n  }\n};"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       256,
+                                       368
+                                   ],
+                      "id":  "d1386090-b7ed-406a-8bf6-af2cfe611491",
+                      "name":  "Code1"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "={{ $json.url }}",
+                                         "sendQuery":  true,
+                                         "specifyQuery":  "json",
+                                         "jsonQuery":  "={{ JSON.stringify($json.params) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       464,
+                                       368
+                                   ],
+                      "id":  "c627081e-57e9-455e-bfda-114cce2a821f",
+                      "name":  "product/get_item_list",
+                      "retryOnFail":  true,
+                      "maxTries":  5,
+                      "waitBetweenTries":  5000,
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "product/get_item_list",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "item_id",
+                                                                            "displayName":  "item_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "item_status",
+                                                                            "displayName":  "item_status",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "update_time",
+                                                                            "displayName":  "update_time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "tag",
+                                                                            "displayName":  "tag",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       1056,
+                                       352
+                                   ],
+                      "id":  "6b4f9855-cb8b-47a1-aacb-15788ee7fca5",
+                      "name":  "Append row in sheet2",
+                      "retryOnFail":  false,
+                      "maxTries":  null,
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const apiResponse = $input.first().json;\nconst items = apiResponse.response.item || [];\n\nfunction getBrazilTimestamp() {\n  const fmt = new Intl.DateTimeFormat(\u0027en-CA\u0027, {\n    timeZone: \u0027America/Sao_Paulo\u0027,\n    hour12: false,\n    year: \u0027numeric\u0027, month: \u00272-digit\u0027, day: \u00272-digit\u0027,\n    hour: \u00272-digit\u0027, minute: \u00272-digit\u0027, second: \u00272-digit\u0027,\n  });\n  const p = Object.fromEntries(fmt.formatToParts(new Date()).map(x =\u003e [x.type, x.value]));\n  return p.year + \u0027-\u0027 + p.month + \u0027-\u0027 + p.day + \u0027T\u0027 + p.hour + \u0027:\u0027 + p.minute + \u0027:\u0027 + p.second + \u0027-03:00\u0027;\n}\n\nconst runtime_BR = getBrazilTimestamp();\n\nreturn items.map(item =\u003e ({\n  json: {\n    ...item,\n    runtime_BR,\n  },\n}));"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       736,
+                                       352
+                                   ],
+                      "id":  "cc3cc78e-20bb-4d5c-9dcb-de3c83045c8a",
+                      "name":  "Code7"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       1296,
+                                       368
+                                   ],
+                      "id":  "009a3fb9-8f4a-41bf-baab-a19cb48fdbfe",
+                      "name":  "Wait1",
+                      "webhookId":  "4792e5fd-a5a2-453b-96c8-8f01226d495d"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -304,
+                                       144
+                                   ],
+                      "id":  "b31f014c-6b6c-4796-933e-c1c63ca98788",
+                      "name":  "Wait4",
+                      "webhookId":  "4792e5fd-a5a2-453b-96c8-8f01226d495d"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "clear",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "product/get_item_list",
+                                                           "mode":  "name"
+                                                       },
+                                         "keepFirstRow":  true
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       -544,
+                                       128
+                                   ],
+                      "id":  "b51a6ea3-78cb-4c08-bed4-17927e95f8a3",
+                      "name":  "Clear sheet1",
+                      "retryOnFail":  false,
+                      "maxTries":  null,
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "ae6f4ef3-ddcd-484d-8b51-119f7ca807e3",
+                                                                                   "leftValue":  "={{$input.first().json.response.has_next_page}}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       496,
+                                       592
+                                   ],
+                      "id":  "323aa908-1613-4f21-96db-cc520d3ac05b",
+                      "name":  "If1"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const response = $(\u0027product/get_item_list\u0027).first().json.response;\n\nconst cfg = $(\u0027Shopee Config\u0027).first().json;\nconst partnerId = Number(cfg.partner_id);\nconst partnerKey = cfg.partner_key;\nconst shopId = Number(cfg.shop_id);\nconst accessToken = $(\u0027final_token\u0027).first().json.access_token;\n\nconst crypto = require(\u0027crypto\u0027);\nconst path = \u0027/api/v2/product/get_item_list\u0027;\nconst timestamp = Math.floor(Date.now() / 1000);\n\nconst baseString = `${partnerId}${path}${timestamp}${accessToken}${shopId}`;\nconst sign = crypto.createHmac(\u0027sha256\u0027, partnerKey).update(baseString).digest(\u0027hex\u0027);\n\nconst result = {\n  json: {\n    url: `https://partner.shopeemobile.com${path}`,\n    params: {\n      partner_id: partnerId,\n      timestamp,\n      access_token: accessToken,\n      shop_id: shopId,\n      sign,\n      offset: 0,\n      page_size: 50,\n      item_status: \u0027NORMAL\u0027\n    }\n  }\n};\n\nif (response?.has_next_page) {\n  result.json.params.offset = response.next_offset;\n}\n\nreturn [result];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       720,
+                                       576
+                                   ],
+                      "id":  "322212be-8b64-4b4f-b37d-a64a9d4833d5",
+                      "name":  "Code15"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const items = $(\u0027Code7\u0027).all();\n\n// If you want to return them unchanged:\nreturn items;"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1200,
+                                       576
+                                   ],
+                      "id":  "8dc5baa9-4ae8-483e-b0bd-67b2922f82a3",
+                      "name":  "Code14"
+                  },
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "triggerAtHour":  4
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -864,
+                                       336
+                                   ],
+                      "id":  "b021c5fc-e3e6-4f00-9551-d0ce4491a683",
+                      "name":  "Schedule Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "product/get_item_base_info",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "value":  {
+
+                                                                   },
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "item_id",
+                                                                            "displayName":  "item_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "category_id",
+                                                                            "displayName":  "category_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "item_name",
+                                                                            "displayName":  "item_name",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "item_sku",
+                                                                            "displayName":  "item_sku",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "create_time",
+                                                                            "displayName":  "create_time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "update_time",
+                                                                            "displayName":  "update_time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "attribute_list",
+                                                                            "displayName":  "attribute_list",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "image",
+                                                                            "displayName":  "image",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "weight",
+                                                                            "displayName":  "weight",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "dimension",
+                                                                            "displayName":  "dimension",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "logistic_info",
+                                                                            "displayName":  "logistic_info",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "pre_order",
+                                                                            "displayName":  "pre_order",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "condition",
+                                                                            "displayName":  "condition",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "size_chart",
+                                                                            "displayName":  "size_chart",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "item_status",
+                                                                            "displayName":  "item_status",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "has_model",
+                                                                            "displayName":  "has_model",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "has_promotion",
+                                                                            "displayName":  "has_promotion",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "brand",
+                                                                            "displayName":  "brand",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "item_dangerous",
+                                                                            "displayName":  "item_dangerous",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "description_info",
+                                                                            "displayName":  "description_info",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "description_type",
+                                                                            "displayName":  "description_type",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "size_chart_id",
+                                                                            "displayName":  "size_chart_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "promotion_image",
+                                                                            "displayName":  "promotion_image",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "deboost",
+                                                                            "displayName":  "deboost",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "compatibility_info",
+                                                                            "displayName":  "compatibility_info",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "authorised_brand_id",
+                                                                            "displayName":  "authorised_brand_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "is_fulfillment_by_shopee",
+                                                                            "displayName":  "is_fulfillment_by_shopee",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "tag",
+                                                                            "displayName":  "tag",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "purchase_limit_info",
+                                                                            "displayName":  "purchase_limit_info",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "price_info",
+                                                                            "displayName":  "price_info",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "promotion_id",
+                                                                            "displayName":  "promotion_id",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "stock_info_v2",
+                                                                            "displayName":  "stock_info_v2",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "gtin_code",
+                                                                            "displayName":  "gtin_code",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "description",
+                                                                            "displayName":  "description",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       976,
+                                       1056
+                                   ],
+                      "id":  "819b42c0-1eef-48fa-816a-72e6e029aff8",
+                      "name":  "Append row in sheet4",
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const item_id_list = items\n  .map(item =\u003e item.json.item_id)\n  .filter(Boolean)\n  .join(\u0027,\u0027);\n\nconst path = \u0027/api/v2/product/get_item_base_info\u0027;\nconst timestamp = Math.floor(Date.now() / 1000);\n\nconst crypto = require(\u0027crypto\u0027);\nconst cfg = $(\u0027Shopee Config\u0027).first().json;\nconst partnerId = Number(cfg.partner_id);\nconst partnerKey = cfg.partner_key;\nconst shopId = Number(cfg.shop_id);\nconst accessToken = $(\u0027final_token\u0027).first().json.access_token;\n\nconst baseString = `${partnerId}${path}${timestamp}${accessToken}${shopId}`;\nconst sign = crypto.createHmac(\u0027sha256\u0027, partnerKey).update(baseString).digest(\u0027hex\u0027);\n\nreturn {\n  json: {\n    url: `https://partner.shopeemobile.com${path}`,\n    params: {\n      partner_id: partnerId,\n      timestamp,\n      access_token: accessToken,\n      shop_id: shopId,\n      sign,\n      item_id_list\n    }\n  }\n};"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       992,
+                                       800
+                                   ],
+                      "id":  "e6b365d9-49a6-45bf-ac45-3bf413f01899",
+                      "name":  "Code3"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const apiResponse = $input.first().json;\nconst items = apiResponse.response.item_list || [];\n\nfunction getBrazilTimestamp() {\n  const fmt = new Intl.DateTimeFormat(\u0027en-CA\u0027, {\n    timeZone: \u0027America/Sao_Paulo\u0027,\n    hour12: false,\n    year: \u0027numeric\u0027, month: \u00272-digit\u0027, day: \u00272-digit\u0027,\n    hour: \u00272-digit\u0027, minute: \u00272-digit\u0027, second: \u00272-digit\u0027,\n  });\n  const p = Object.fromEntries(fmt.formatToParts(new Date()).map(x =\u003e [x.type, x.value]));\n  return p.year + \u0027-\u0027 + p.month + \u0027-\u0027 + p.day + \u0027T\u0027 + p.hour + \u0027:\u0027 + p.minute + \u0027:\u0027 + p.second + \u0027-03:00\u0027;\n}\n\nconst runtime_BR = getBrazilTimestamp();\n\nreturn items.map(item =\u003e ({\n  json: {\n    ...item,\n    runtime_BR,\n  },\n}));"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1456,
+                                       784
+                                   ],
+                      "id":  "2727ec44-6cfe-4a3c-8eee-cedc30d8563d",
+                      "name":  "Code10"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "={{ $json.url }}",
+                                         "sendQuery":  true,
+                                         "specifyQuery":  "json",
+                                         "jsonQuery":  "={{ JSON.stringify($json.params) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       1232,
+                                       800
+                                   ],
+                      "id":  "62b03e86-938e-4e03-a057-c10163e639ed",
+                      "name":  "product/get_item_base_info",
+                      "retryOnFail":  true,
+                      "maxTries":  5,
+                      "waitBetweenTries":  5000,
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       1232,
+                                       1072
+                                   ],
+                      "id":  "c688368a-6bb0-48d9-86f1-b662e1e85845",
+                      "name":  "Wait5",
+                      "webhookId":  "4792e5fd-a5a2-453b-96c8-8f01226d495d"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const items = $(\u0027Code10\u0027).all();\n\n// If you want to return them unchanged:\nreturn items;"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1424,
+                                       1072
+                                   ],
+                      "id":  "44912fc7-e93b-454c-b9d6-5f32b05799ae",
+                      "name":  "Code"
+                  },
+                  {
+                      "parameters":  {
+                                         "amount":  1,
+                                         "unit":  "minutes"
+                                     },
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -288,
+                                       -64
+                                   ],
+                      "id":  "2975afbb-8d9c-49a0-be1e-7d6af9738f5e",
+                      "name":  "Wait6",
+                      "webhookId":  "4792e5fd-a5a2-453b-96c8-8f01226d495d"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "clear",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "1_7ET-bk1E26Yln0T7YDYfoRsPcAeFY0fJ2PO9LtK1eU",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "product/get_item_base_info",
+                                                           "mode":  "name"
+                                                       },
+                                         "keepFirstRow":  true
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       -528,
+                                       -80
+                                   ],
+                      "id":  "de703d59-95af-4b1d-a37f-7a03f6d82f0b",
+                      "name":  "Clear sheet2",
+                      "retryOnFail":  false,
+                      "maxTries":  null,
+                      "credentials":  {
+                                          "googleSheetsOAuth2Api":  {
+                                                                        "id":  "tTnuVWdGZPAb63g1",
+                                                                        "name":  "Google Sheets account"
+                                                                    }
+                                      },
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "fromEmail":  "n8nworkflowError\u003cn8n.famivita.com\u003e",
+                                         "toEmail":  "abuazam45@gmail.com, sommer.seb@gmail.com",
+                                         "subject":  "=URGENT: Shopee get_item_list and get_item_base_info error",
+                                         "html":  "=Shopee get_item_list and get_item_base_info error. workflow stopped",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.emailSend",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       688,
+                                       1056
+                                   ],
+                      "id":  "c2f3451a-4540-47ed-ad77-8d7d10b90f92",
+                      "name":  "Send email2",
+                      "webhookId":  "6f1ae126-bf52-480e-af64-6841628379a2",
+                      "credentials":  {
+                                          "smtp":  {
+                                                       "id":  "AYh6kUpbF9rcffTg",
+                                                       "name":  "SMTP account"
+                                                   }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "partnerId",
+                                                                                     "name":  "partner_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_PARTNER_ID}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "partnerKey",
+                                                                                     "name":  "partner_key",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_PARTNER_KEY}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "shopId",
+                                                                                     "name":  "shop_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_SHOP_ID}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "tokenPrefix",
+                                                                                     "name":  "prefix",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_TOKEN_PREFIX}}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "tokenSuffix",
+                                                                                     "name":  "suffix",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{$env.SHOPEE_TOKEN_SUFFIX}}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -736,
+                                       336
+                                   ],
+                      "id":  "86fcf26c-5e70-44d7-ae27-84df056c9a6d",
+                      "name":  "Shopee Config"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "Code4":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "auth/access_token/get",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "auth/access_token/get":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Code5",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "get_token":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Code6",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ],
+                                                       [
+                                                           {
+                                                               "node":  "Wait",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "Wait":  {
+                                     "main":  [
+                                                  [
+                                                      {
+                                                          "node":  "get_token",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                                  ]
+                                              ]
+                                 },
+                        "Code5":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Clear sheet",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Code6":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "If",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "If":  {
+                                   "main":  [
+                                                [
+                                                    {
+                                                        "node":  "Code4",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                                ],
+                                                [
+                                                    {
+                                                        "node":  "final_token",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                                ]
+                                            ]
+                               },
+                        "Append row in sheet1":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "final_token",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ],
+                                                                  [
+                                                                      {
+                                                                          "node":  "Wait2",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "final_token":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Code1",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Wait2":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Append row in sheet1",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Wait3":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Clear sheet",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Clear sheet":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Append row in sheet1",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ],
+                                                         [
+                                                             {
+                                                                 "node":  "Wait3",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Code1":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "product/get_item_list",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "product/get_item_list":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Code7",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       },
+                                                                       {
+                                                                           "node":  "If1",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ],
+                                                                   [
+                                                                       {
+                                                                           "node":  "Send email2",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Code7":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Code3",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       },
+                                                       {
+                                                           "node":  "Append row in sheet2",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Append row in sheet2":  {
+                                                     "main":  [
+                                                                  [
+
+                                                                  ],
+                                                                  [
+                                                                      {
+                                                                          "node":  "Wait1",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Wait1":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Code14",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Wait4":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Clear sheet1",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Clear sheet1":  {
+                                             "main":  [
+                                                          [
+
+                                                          ],
+                                                          [
+                                                              {
+                                                                  "node":  "Wait4",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "If1":  {
+                                    "main":  [
+                                                 [
+                                                     {
+                                                         "node":  "Code15",
+                                                         "type":  "main",
+                                                         "index":  0
+                                                     }
+                                                 ]
+                                             ]
+                                },
+                        "Code15":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "product/get_item_list",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Code14":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "Append row in sheet2",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Schedule Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Clear sheet1",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Clear sheet2",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Shopee Config",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Append row in sheet4":  {
+                                                     "main":  [
+                                                                  [
+
+                                                                  ],
+                                                                  [
+                                                                      {
+                                                                          "node":  "Wait5",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Code3":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "product/get_item_base_info",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Code10":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "Append row in sheet4",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "product/get_item_base_info":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Code10",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ],
+                                                                        [
+                                                                            {
+                                                                                "node":  "Send email2",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "Wait5":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Code",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Code":  {
+                                     "main":  [
+                                                  [
+                                                      {
+                                                          "node":  "Append row in sheet4",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                                  ]
+                                              ]
+                                 },
+                        "Wait6":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Clear sheet2",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Clear sheet2":  {
+                                             "main":  [
+                                                          [
+
+                                                          ],
+                                                          [
+                                                              {
+                                                                  "node":  "Wait6",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Shopee Config":  {
+                                              "main":  [
+                                                           {
+                                                               "node":  "get_token",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                          }
+                    },
+    "active":  true,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "timezone":  "America/Sao_Paulo",
+                     "callerPolicy":  "workflowsFromSameOwner"
+                 },
+    "versionId":  "79736756-48e7-4cc9-8b1e-79496027dbc7",
+    "meta":  {
+                 "instanceId":  "365f57b0e0eac50a41d76dc86a287786968875fd8f0a20f7c48135cf59f09396"
+             },
+    "id":  "Nt7anc9D35LB5zce",
+    "tags":  [
+
+             ]
+}

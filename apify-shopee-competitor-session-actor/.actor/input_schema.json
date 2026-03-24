@@ -1,0 +1,176 @@
+﻿{
+    "title":  "Shopee Competitor Session Actor Input",
+    "type":  "object",
+    "schemaVersion":  1,
+    "properties":  {
+                       "products":  {
+                                        "title":  "Products",
+                                        "type":  "array",
+                                        "description":  "Source products to search. Each product should include itemName and can optionally include sourceId and keyword.",
+                                        "editor":  "json",
+                                        "prefill":  [
+                                                        {
+                                                            "sourceId":  "demo-1",
+                                                            "itemName":  "Regenesis Premium - 60 Capsulas",
+                                                            "keyword":  "regenesis premium"
+                                                        }
+                                                    ],
+                                        "items":  {
+                                                      "type":  "object",
+                                                      "properties":  {
+                                                                         "sourceId":  {
+                                                                                          "type":  "string",
+                                                                                          "title":  "Source ID",
+                                                                                          "description":  "Optional unique ID for the source row or product.",
+                                                                                          "editor":  "textfield"
+                                                                                      },
+                                                                         "itemName":  {
+                                                                                          "type":  "string",
+                                                                                          "title":  "Item Name",
+                                                                                          "description":  "Product name used to generate or support the search keyword.",
+                                                                                          "editor":  "textfield"
+                                                                                      },
+                                                                         "keyword":  {
+                                                                                         "type":  "string",
+                                                                                         "title":  "Keyword",
+                                                                                         "description":  "Optional explicit keyword to search instead of auto-generated keyword.",
+                                                                                         "editor":  "textfield"
+                                                                                     },
+                                                                         "sourceData":  {
+                                                                                            "type":  "object",
+                                                                                            "title":  "Source Data",
+                                                                                            "description":  "Optional extra source metadata carried with the input row.",
+                                                                                            "editor":  "json"
+                                                                                        }
+                                                                     },
+                                                      "required":  [
+                                                                       "itemName"
+                                                                   ]
+                                                  }
+                                    },
+                       "marketHost":  {
+                                          "title":  "Market Host",
+                                          "type":  "string",
+                                          "default":  "shopee.com.br",
+                                          "description":  "Shopee market host to search, for example shopee.com.br.",
+                                          "editor":  "textfield"
+                                      },
+                       "sortBy":  {
+                                      "title":  "Sort By",
+                                      "type":  "string",
+                                      "default":  "relevancy",
+                                      "description":  "Search sorting mode used in Shopee results.",
+                                      "editor":  "textfield"
+                                  },
+                       "maxPagesPerKeyword":  {
+                                                  "title":  "Max Pages Per Keyword",
+                                                  "type":  "integer",
+                                                  "minimum":  1,
+                                                  "maximum":  20,
+                                                  "default":  1,
+                                                  "description":  "Maximum number of result pages to load for each keyword.",
+                                                  "editor":  "number"
+                                              },
+                       "resultsPerPage":  {
+                                              "title":  "Results Per Page",
+                                              "type":  "integer",
+                                              "minimum":  1,
+                                              "maximum":  60,
+                                              "default":  60,
+                                              "description":  "Number of products to request per result page.",
+                                              "editor":  "number"
+                                          },
+                       "keywordMaxTokens":  {
+                                                "title":  "Keyword Max Tokens",
+                                                "type":  "integer",
+                                                "minimum":  1,
+                                                "maximum":  8,
+                                                "default":  4,
+                                                "description":  "Maximum number of tokens used when auto-generating a keyword from itemName.",
+                                                "editor":  "number"
+                                            },
+                       "proxyConfiguration":  {
+                                                  "title":  "Proxy Configuration",
+                                                  "type":  "object",
+                                                  "editor":  "proxy",
+                                                  "default":  {
+                                                                  "useApifyProxy":  true,
+                                                                  "apifyProxyGroups":  [
+                                                                                           "RESIDENTIAL"
+                                                                                       ],
+                                                                  "apifyProxyCountry":  "BR"
+                                                              },
+                                                  "description":  "Apify proxy settings used for browser requests."
+                                              },
+                       "sessionPoolStoreId":  {
+                                                  "title":  "Session Pool Store ID",
+                                                  "type":  "string",
+                                                  "default":  "shopee-br-session-pool",
+                                                  "description":  "Key-value store ID used to persist the Crawlee session pool across runs.",
+                                                  "editor":  "textfield"
+                                              },
+                       "sessionPoolStateKey":  {
+                                                   "title":  "Session Pool State Key",
+                                                   "type":  "string",
+                                                   "default":  "SESSION_POOL_STATE",
+                                                   "description":  "Key used inside the store for persisted session pool state.",
+                                                   "editor":  "textfield"
+                                               },
+                       "bootstrapCookiesJson":  {
+                                                    "title":  "Bootstrap Cookies JSON",
+                                                    "type":  "string",
+                                                    "description":  "Optional JSON array of Shopee cookies to seed the first run.",
+                                                    "editor":  "textarea"
+                                                },
+                       "bootstrapCookieHeader":  {
+                                                     "title":  "Bootstrap Cookie Header",
+                                                     "type":  "string",
+                                                     "description":  "Optional raw Cookie header to seed the first run.",
+                                                     "editor":  "textarea"
+                                                 },
+                       "navigationTimeoutSecs":  {
+                                                     "title":  "Navigation Timeout Seconds",
+                                                     "type":  "integer",
+                                                     "minimum":  15,
+                                                     "maximum":  180,
+                                                     "default":  45,
+                                                     "description":  "Maximum page navigation time in seconds.",
+                                                     "editor":  "number"
+                                                 },
+                       "waitForSearchResponseSecs":  {
+                                                         "title":  "Wait For Search Response Seconds",
+                                                         "type":  "integer",
+                                                         "minimum":  5,
+                                                         "maximum":  60,
+                                                         "default":  20,
+                                                         "description":  "Maximum time to wait for the Shopee search API response in seconds.",
+                                                         "editor":  "number"
+                                                     },
+                       "maxConcurrency":  {
+                                              "title":  "Max Concurrency",
+                                              "type":  "integer",
+                                              "minimum":  1,
+                                              "maximum":  10,
+                                              "default":  2,
+                                              "description":  "Maximum number of parallel browser sessions.",
+                                              "editor":  "number"
+                                          },
+                       "headless":  {
+                                        "title":  "Headless",
+                                        "type":  "boolean",
+                                        "default":  true,
+                                        "description":  "Whether to run the browser in headless mode.",
+                                        "editor":  "checkbox"
+                                    },
+                       "debugScreenshots":  {
+                                                "title":  "Debug Screenshots",
+                                                "type":  "boolean",
+                                                "default":  false,
+                                                "description":  "Whether to save debug screenshots when a page fails.",
+                                                "editor":  "checkbox"
+                                            }
+                   },
+    "required":  [
+                     "products"
+                 ]
+}

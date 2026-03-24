@@ -1,0 +1,186 @@
+{
+  "name": "Shopee competitor search (ZenRows)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        320
+      ],
+      "id": "6caad4bd-05eb-4b36-8a63-e9f85ff383b0",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7dc37019-e2c8-499c-82b6-3c49becdd768",
+              "name": "keyword",
+              "type": "string",
+              "value": "regenesis premium"
+            },
+            {
+              "id": "921f5d18-4e79-487e-95fe-cef8155785c0",
+              "name": "market_host",
+              "type": "string",
+              "value": "shopee.com.br"
+            },
+            {
+              "id": "59c3e722-f92b-46ca-b596-f1f8897089d9",
+              "name": "sort_by",
+              "type": "string",
+              "value": "relevancy"
+            },
+            {
+              "id": "3df08cea-1b4e-42db-809c-a93536a11296",
+              "name": "max_pages",
+              "type": "number",
+              "value": 5
+            },
+            {
+              "id": "0ce91511-d39f-4f3c-a38c-aac15bcf7d5f",
+              "name": "zenrows_api_key",
+              "type": "string",
+              "value": "={{$env.ZENROWS_API_KEY || 'PASTE_ZENROWS_API_KEY_HERE'}}"
+            },
+            {
+              "id": "ca513fe5-8c87-44dd-b714-c87a32d0a282",
+              "name": "wait_ms",
+              "type": "number",
+              "value": 10000
+            },
+            {
+              "id": "80678fdb-db51-409d-ac61-fc7e2d729bd2",
+              "name": "proxy_country",
+              "type": "string",
+              "value": "br"
+            },
+            {
+              "id": "f43bb617-08f4-4ebf-86d2-0f80cb0fb0d5",
+              "name": "exclude_shop_id",
+              "type": "string",
+              "value": "={{$env.SHOPEE_SHOP_ID || ''}}"
+            },
+            {
+              "id": "16fc34ae-5cf7-4ee7-9aef-53c2243d02a4",
+              "name": "wait_for_selector",
+              "type": "string",
+              "value": "a[href*=\"/product/\"], a[href*=\"-i.\"]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -520,
+        320
+      ],
+      "id": "fbc4f6fd-99a9-4c87-95ef-d78b55f1e1b4",
+      "name": "ZenRows Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst keyword = String(input.keyword || '').trim();\nconst apiKey = String(input.zenrows_api_key || '').trim();\n\nif (!keyword) {\n  throw new Error('keyword is required');\n}\n\nif (!apiKey || apiKey === 'PASTE_ZENROWS_API_KEY_HERE') {\n  throw new Error('Add your ZenRows API key in ZenRows Input -> zenrows_api_key');\n}\n\nconst marketHost = String(input.market_host || 'shopee.com.br').trim();\nconst sortBy = String(input.sort_by || 'relevancy').trim();\nconst maxPages = Math.max(1, Number(input.max_pages) || 5);\nconst waitMs = Math.max(0, Number(input.wait_ms) || 10000);\nconst proxyCountry = String(input.proxy_country || '').trim();\nconst excludeShopId = String(input.exclude_shop_id || '').trim();\nconst waitForSelector = String(input.wait_for_selector || 'a[href*=\"/product/\"], a[href*=\"-i.\"]').trim();\nconst jsInstructions = JSON.stringify([\n  { wait_event: 'domcontentloaded' },\n  { wait_event: 'networkalmostidle' },\n  { scroll_y: 1400 },\n  { wait: 2000 },\n  { wait_event: 'networkalmostidle' }\n]);\n\nconst result = [];\n\nfor (let pageIndex = 0; pageIndex < maxPages; pageIndex++) {\n  const pageNumber = pageIndex + 1;\n  const pageUrl = `https://${marketHost}/search?keyword=${encodeURIComponent(keyword)}&page=${pageIndex}&sortBy=${encodeURIComponent(sortBy)}`;\n\n  result.push({\n    json: {\n      keyword,\n      market_host: marketHost,\n      sort_by: sortBy,\n      page_number: pageNumber,\n      page_url: pageUrl,\n      wait_ms: waitMs,\n      wait_for_selector: waitForSelector,\n      js_instructions: jsInstructions,\n      proxy_country: proxyCountry,\n      exclude_shop_id: excludeShopId,\n      apikey: apiKey\n    },\n    pairedItem: {\n      item: 0\n    }\n  });\n}\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -220,
+        320
+      ],
+      "id": "df6c7648-2aa2-45e2-84fb-f66e93117245",
+      "name": "Generate ZenRows Requests"
+    },
+    {
+      "parameters": {
+        "url": "https://api.zenrows.com/v1/",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify({\n  apikey: $json.apikey,\n  url: $json.page_url,\n  js_render: 'true',\n  json_response: 'true',\n  premium_proxy: 'true',\n  wait: String($json.wait_ms),\n  wait_for: $json.wait_for_selector,\n  js_instructions: $json.js_instructions,\n  proxy_country: $json.proxy_country,\n  custom_headers: 'true',\n  original_status: 'true'\n}) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify({\n  Referer: 'https://www.google.com/',\n  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',\n  'Accept-Language': 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',\n  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        60,
+        320
+      ],
+      "id": "2e924750-7b00-432c-9708-538531e729c4",
+      "name": "ZenRows Scrape",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "const responses = $input.all();\nconst output = [];\nconst seen = new Set();\nconst fetchedAt = new Date().toISOString();\n\nfunction toArray(value) {\n  if (Array.isArray(value)) {\n    return value;\n  }\n  if (value === null || value === undefined || value === '') {\n    return [];\n  }\n  return [value];\n}\n\nfunction normalizeUrl(rawUrl, marketHost) {\n  const value = String(rawUrl || '').trim();\n  if (!value) {\n    return '';\n  }\n  if (value.startsWith('http://') || value.startsWith('https://')) {\n    return value;\n  }\n  if (value.startsWith('/')) {\n    return `https://${marketHost}${value}`;\n  }\n  return `https://${marketHost}/${value}`;\n}\n\nfunction extractIds(url) {\n  const value = String(url || '');\n  let match = value.match(/-i\\.(\\d+)\\.(\\d+)/);\n\n  if (match) {\n    return {\n      shop_id: Number(match[1]),\n      item_id: Number(match[2])\n    };\n  }\n\n  match = value.match(/\\/product\\/(\\d+)\\/(\\d+)/);\n  if (match) {\n    return {\n      shop_id: Number(match[1]),\n      item_id: Number(match[2])\n    };\n  }\n\n  return { shop_id: null, item_id: null };\n}\n\nfunction safeJsonParse(value, fallback = null) {\n  if (typeof value !== 'string') {\n    return fallback;\n  }\n\n  try {\n    return JSON.parse(value);\n  } catch {\n    return fallback;\n  }\n}\n\nfunction parseFromSearchApi(payload, request, pageIndex) {\n  const xhrEntries = toArray(payload?.xhr);\n  const matches = [];\n\n  for (const xhr of xhrEntries) {\n    const url = String(xhr?.url || '');\n    if (!url.includes('/api/v4/search/search_items')) {\n      continue;\n    }\n\n    const body = safeJsonParse(xhr?.body, null);\n    if (!body) {\n      continue;\n    }\n\n    const rows = Array.isArray(body.items)\n      ? body.items\n      : Array.isArray(body.data?.items)\n        ? body.data.items\n        : Array.isArray(body.response?.items)\n          ? body.response.items\n          : [];\n\n    for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {\n      const row = rows[rowIndex] || {};\n      const raw = row.item_basic || row.item || row;\n      const itemId = raw.itemid ?? raw.item_id;\n      const shopId = raw.shopid ?? raw.shop_id;\n      if (itemId === undefined || itemId === null || shopId === undefined || shopId === null) {\n        continue;\n      }\n\n      const itemName = raw.name ?? raw.item_name ?? null;\n      const itemUrl = normalizeUrl(raw.item_card_display_price?.item_url || raw.url || `/product/${shopId}/${itemId}`, request.market_host);\n\n      matches.push({\n        page_number: request.page_number,\n        search_rank: ((request.page_number - 1) * 60) + rowIndex + 1,\n        competitor_key: `${shopId}:${itemId}`,\n        shop_id: Number(shopId),\n        item_id: Number(itemId),\n        item_url: itemUrl,\n        item_name_guess: itemName,\n        historical_sold: raw.historical_sold ?? raw.sold ?? raw.sold_count ?? null,\n        stock: raw.stock ?? null,\n        rating_star: raw.item_rating?.rating_star ?? raw.rating_star ?? null,\n        liked_count: raw.liked_count ?? null,\n        shop_location: raw.shop_location ?? null,\n        is_official_shop: Boolean(raw.is_official_shop),\n        is_ad: Boolean(row.adsid || raw.ads_keyword || raw.is_ad),\n        source: 'xhr_search_items'\n      });\n    }\n  }\n\n  return matches;\n}\n\nfunction parseFromHtml(payload, request) {\n  const html = String(payload?.html || '');\n  const links = new Set();\n  const patterns = [\n    /href=[\"']([^\"']*\\/product\\/\\d+\\/\\d+[^\"']*)[\"']/g,\n    /href=[\"']([^\"']*-i\\.\\d+\\.\\d+[^\"']*)[\"']/g,\n    /https?:\\/\\/[^\\s\"']*\\/product\\/\\d+\\/\\d+[^\\s\"']*/g,\n    /https?:\\/\\/[^\\s\"']*-i\\.\\d+\\.\\d+[^\\s\"']*/g\n  ];\n\n  for (const pattern of patterns) {\n    let match;\n    while ((match = pattern.exec(html)) !== null) {\n      links.add(match[1] || match[0]);\n    }\n  }\n\n  const results = [];\n  let rank = 0;\n  for (const link of links) {\n    rank += 1;\n    const itemUrl = normalizeUrl(link, request.market_host);\n    const ids = extractIds(itemUrl);\n    if (!ids.shop_id || !ids.item_id) {\n      continue;\n    }\n\n    results.push({\n      page_number: request.page_number,\n      search_rank: ((request.page_number - 1) * 60) + rank,\n      competitor_key: `${ids.shop_id}:${ids.item_id}`,\n      shop_id: ids.shop_id,\n      item_id: ids.item_id,\n      item_url: itemUrl,\n      item_name_guess: null,\n      source: 'html_links'\n    });\n  }\n\n  return results;\n}\n\nfor (let i = 0; i < responses.length; i++) {\n  const request = $('Generate ZenRows Requests').itemMatching(i).json;\n  const payload = responses[i].json || {};\n\n  const candidates = [\n    ...parseFromSearchApi(payload, request, i),\n    ...parseFromHtml(payload, request)\n  ];\n\n  for (const candidate of candidates) {\n    if (request.exclude_shop_id && Number(request.exclude_shop_id) === candidate.shop_id) {\n      continue;\n    }\n\n    if (seen.has(candidate.competitor_key)) {\n      continue;\n    }\n    seen.add(candidate.competitor_key);\n\n    output.push({\n      json: {\n        keyword: request.keyword,\n        market_host: request.market_host,\n        page_number: candidate.page_number,\n        search_rank: candidate.search_rank,\n        competitor_key: candidate.competitor_key,\n        shop_id: candidate.shop_id,\n        item_id: candidate.item_id,\n        item_url: candidate.item_url,\n        item_name_guess: candidate.item_name_guess,\n        historical_sold: candidate.historical_sold ?? null,\n        stock: candidate.stock ?? null,\n        rating_star: candidate.rating_star ?? null,\n        liked_count: candidate.liked_count ?? null,\n        shop_location: candidate.shop_location ?? null,\n        is_official_shop: candidate.is_official_shop ?? null,\n        is_ad: candidate.is_ad ?? null,\n        source: candidate.source,\n        zenrows_xhr_count: Array.isArray(payload.xhr) ? payload.xhr.length : 0,\n        zenrows_html_length: String(payload.html || '').length,\n        fetched_at: fetchedAt\n      },\n      pairedItem: {\n        item: i\n      }\n    });\n  }\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        320
+      ],
+      "id": "ecad4792-e1dc-404f-a78f-403cd8ca45cb",
+      "name": "Parse ZenRows Results"
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "ZenRows Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ZenRows Input": {
+      "main": [
+        [
+          {
+            "node": "Generate ZenRows Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate ZenRows Requests": {
+      "main": [
+        [
+          {
+            "node": "ZenRows Scrape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ZenRows Scrape": {
+      "main": [
+        [
+          {
+            "node": "Parse ZenRows Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "name": "Shopee competitor search (Playwright)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        320
+      ],
+      "id": "89eeb348-f97d-4c7d-b31c-3f21fffd3fc3",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "420c7c1c-bd68-460e-aa1a-8c7f07e83d16",
+              "name": "keyword",
+              "type": "string",
+              "value": "regenesis premium"
+            },
+            {
+              "id": "1179e5f6-f04c-4fc1-aef6-b0d2ff02ac39",
+              "name": "market_host",
+              "type": "string",
+              "value": "shopee.com.br"
+            },
+            {
+              "id": "8d32293d-bfd9-4df8-a3fc-b4f11ff270f0",
+              "name": "sort_by",
+              "type": "string",
+              "value": "relevancy"
+            },
+            {
+              "id": "6938570a-5faa-463a-ab25-e2dc1d0ca7cc",
+              "name": "page_size",
+              "type": "number",
+              "value": 60
+            },
+            {
+              "id": "2c778df3-00c9-4557-83e4-91ea2ef73d42",
+              "name": "max_pages",
+              "type": "number",
+              "value": 5
+            },
+            {
+              "id": "fbad808d-b4bd-4266-9d33-a99d827acef6",
+              "name": "exclude_shop_id",
+              "type": "string",
+              "value": "={{$env.SHOPEE_SHOP_ID || ''}}"
+            },
+            {
+              "id": "4c852ee3-dea8-49ee-9398-2dc2f5869c47",
+              "name": "script_path",
+              "type": "string",
+              "value": "/data/scripts/shopee-competitor-playwright.js"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -520,
+        320
+      ],
+      "id": "9f91608d-9eb8-4540-921f-b0fc45f69378",
+      "name": "Scraper Input"
+    },
+    {
+      "parameters": {
+        "command": "=node \"{{$json.script_path}}\" --keyword \"{{$json.keyword}}\" --market-host \"{{$json.market_host}}\" --max-pages {{$json.max_pages}} --page-size {{$json.page_size}} --sort-by \"{{$json.sort_by}}\" --exclude-shop-id \"{{$json.exclude_shop_id}}\"",
+        "executeOnce": true
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        320
+      ],
+      "id": "3b833d0d-12ba-4381-b27c-af58f6f3888f",
+      "name": "Run Playwright Scraper"
+    },
+    {
+      "parameters": {
+        "jsCode": "const stdout = String($input.first().json.stdout || '').trim();\n\nif (!stdout) {\n  throw new Error('The Playwright script returned empty stdout. Check stderr from the Execute Command node.');\n}\n\nconst payload = JSON.parse(stdout);\nconst items = Array.isArray(payload.items) ? payload.items : [];\n\nreturn items.map(item => ({ json: item }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        320
+      ],
+      "id": "81e82d86-b5be-4802-91b6-677fdd641fed",
+      "name": "Parse Scraper Output"
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Scraper Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scraper Input": {
+      "main": [
+        [
+          {
+            "node": "Run Playwright Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Playwright Scraper": {
+      "main": [
+        [
+          {
+            "node": "Parse Scraper Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

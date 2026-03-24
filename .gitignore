@@ -1,0 +1,22 @@
+node_modules/
+
+# Secrets
+google-service-account.json
+google-service-account*.json
+.env
+.env.*
+
+# Generated scrape outputs
+famigel-results.json
+famigel-results1.json
+shopee-results.json
+shopee-results1.json
+shopee-results2.json
+shopee-results.csv
+shopee-results1.csv
+shopee-results2.csv
+shopee-results.failed.json
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
